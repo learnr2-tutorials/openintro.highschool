@@ -1,0 +1,1051 @@
+---
+title: "Exploring One-Variable Data and Collecting Data"
+subtitle: "Categorical and numerical distributions in Lending Club loans, and sampling and experimental design in the stent trial."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 1
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(openintro)
+library(scales)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 1: Exploring one-variable data and collecting data](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_one_variable_data_collecting_data) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You will learn how to summarize categorical and numerical distributions with tables, graphs, and robust statistics, how random sampling avoids bias when generalizing to a population, and why only a randomized experiment can establish cause and effect.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `exploring-and-collecting-data`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Exploring One-Variable Data and Collecting Data"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named exploring-and-collecting-data. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Exploring One-Variable Data and Collecting Data\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Scientists seek to answer questions using rigorous methods and careful observations, and these observations form the backbone of a statistical investigation and are called *data*. *Statistics* is the study of how best to collect, analyze, and draw conclusions from data.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[openintro](https://openintrostat.github.io/openintro/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, openintro, and scales, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(openintro)
+library(scales)
+```
+
+###
+
+When data are collected from a *sample* of size $n$ to answer an investigative question about a larger *population* of size $N$, we call that investigation a *statistical study*. **openintro** provides the datasets from this chapter, including Lending Club loans (`loan50` and `loans_full_schema`), brushtail possums (`possum`), and the brain stent trial (`stent30` and `stent365`).
+
+## Categorical and numerical distributions in Lending Club loans
+
+Effective presentation and description of data is a first step in most analyses. We begin with peer-to-peer loans issued through Lending Club in early 2018, examining both a 50-loan sample in `loan50` and the 10,000-loan dataset in `loans_full_schema`.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that selects `loan_amount`, `interest_rate`, `term`, `grade`, `state`, `annual_income`, and `homeownership` from `loan50` and passes the result to `glimpse()`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that selects loan_amount, interest_rate, term, grade, state, annual_income, and homeownership from loan50 and passes the result to glimpse(). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-1-answer
+#| echo: true
+loan50 |>
+  select(loan_amount, interest_rate, term, grade, state, annual_income, homeownership) |>
+  glimpse()
+```
+
+###
+
+Each row of a *data matrix* corresponds to a unique *observational unit* (or *case*), here one of $n = 50$ loans, and each column corresponds to a *variable*. Variables like `interest_rate` (*continuous*) and `term` (*discrete*, taking only 36 or 60 months) are *numerical*, whereas `state` and `homeownership` (*nominal*) and `grade` (*ordinal*, from A through G) are *categorical* variables whose categories are called *levels*.
+
+### Exercise 2
+
+In the R Terminal, run `?loan50`. Copy and paste the Description and the Source sections.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-2
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?loan50. Copy and paste the Description and the Source sections.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     This dataset represents thousands of loans made through the
+     Lending Club platform, which is a platform that allows individuals
+     to lend to other individuals. Of course, not all loans are created
+     equal. Someone who is a essentially a sure bet to pay back a loan
+     will have an easier time getting a loan with a low interest rate
+     than someone who appears to be riskier. And for people who are
+     very risky? They may not even get a loan offer, or they may not
+     have accepted the loan offer due to a high interest rate. It is
+     important to keep that last part in mind, since this dataset only
+     represents loans actually made, i.e. do not mistake this data for
+     loan applications!
+
+Source:
+
+     This data comes from Lending Club, which provided a very large,
+     open set of data on the people who received loans through their
+     platform. This company has rebranded to Happen Bank as of April
+     2026.
+```
+
+###
+
+A numerical summary of a population is a fixed *parameter*, while the summary calculated from a sample to estimate it is a *statistic*. Because `loan50` shares its help page with `loans_full_schema` (10,000 funded loans) and excludes rejected or declined applications, any summary we compute describes funded borrowers rather than all loan applicants.
+
+### Exercise 3
+
+Replace the code in your `loan50` chunk so that it counts `homeownership` in `loans_full_schema` with `count()` and adds a `prop` column equal to `n / sum(n)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-3
+#| echo: false
+learnr2::question(
+  "Replace the code in your loan50 chunk so that it counts homeownership in loans_full_schema with count() and adds a prop column equal to n / sum(n). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-3-answer
+#| echo: true
+loans_full_schema |>
+  count(homeownership) |>
+  mutate(prop = n / sum(n))
+```
+
+###
+
+A *frequency table* summarizes counts for each category of a categorical variable, while a *relative frequency table* records the proportion in each category and always sums to 1. Across all 10,000 Lending Club loans, 4,789 borrowers (47.9%) hold a mortgage, 3,858 (38.6%) rent, and 1,353 (13.5%) own their home outright.
+
+### Exercise 4
+
+Replace the code in that chunk with a frequency bar chart of `homeownership` in `loans_full_schema` using `geom_bar()`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a frequency bar chart of homeownership in loans_full_schema using geom_bar(). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-4-answer
+#| echo: true
+#| fig-alt: "Bar chart of homeownership counts in loans_full_schema across three categories: MORTGAGE at 4,789 loans, RENT at 3,858 loans, and OWN at 1,353 loans."
+loans_full_schema |>
+  ggplot(aes(x = homeownership)) +
+  geom_bar()
+```
+
+###
+
+In a *bar chart*, each bar represents one category and its height shows the frequency or relative frequency, making close differences much easier to judge than slice areas in a *pie chart*. Here the `MORTGAGE` bar (4,789) visibly exceeds `RENT` (3,858) and stands more than three times as tall as `OWN` (1,353).
+
+### Exercise 5
+
+Replace the code in that chunk with a horizontal relative-frequency bar chart of `loan_purpose` in `loans_full_schema`: count `loan_purpose`, compute `prop = n / sum(n)`, map `prop` to `x` and `fct_reorder(loan_purpose, prop)` to `y` with `geom_col()`, and format the x-axis with `label_percent()`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a horizontal relative-frequency bar chart of loan_purpose in loans_full_schema: count loan_purpose, compute prop = n / sum(n), map prop to x and fct_reorder(loan_purpose, prop) to y with geom_col(), and format the x-axis with label_percent(). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-5-answer
+#| echo: true
+#| fig-alt: "Horizontal bar chart of relative frequencies for 12 loan purposes in loans_full_schema, ordered from debt_consolidation at 51.4% and credit_card at 22.5% down to renewable_energy at 0.1%."
+loans_full_schema |>
+  count(loan_purpose) |>
+  mutate(prop = n / sum(n)) |>
+  ggplot(aes(x = prop, y = fct_reorder(loan_purpose, prop))) +
+  geom_col() +
+  scale_x_continuous(labels = label_percent())
+```
+
+###
+
+Relative frequencies express counts on a shared percentage scale, which also lets us compare groups of unequal sizes fairly. Debt consolidation (51.4%) and credit card refinancing (22.5%) account for nearly three-quarters of all 10,000 loans, whereas renewable energy accounts for just 0.1% (10 loans).
+
+### Exercise 6
+
+Replace the code in that chunk with a histogram of `interest_rate` in `loan50` using `geom_histogram(binwidth = 2.5, boundary = 5)`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a histogram of interest_rate in loan50 using geom_histogram(binwidth = 2.5, boundary = 5). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-6-answer
+#| echo: true
+#| fig-alt: "Histogram of interest_rate in loan50 with bins of width 2.5 starting at 5. Counts peak at 15 loans between 7.5% and 10.0% and trail off to single loans in the three bins between 20.0% and 27.5%."
+loan50 |>
+  ggplot(aes(x = interest_rate)) +
+  geom_histogram(binwidth = 2.5, boundary = 5)
+```
+
+###
+
+While *stem-and-leaf plots* and *dot plots* display exact values in small samples, a *histogram* groups values into ordered *bins* to show the *distribution*—its shape, center, spread, and any gaps or clusters. This histogram is *unimodal* with one prominent *mode* between 7.5% and 10.0% (15 loans) and a long upper tail reaching 26.3%, making the distribution *right skewed*.
+
+### Exercise 7
+
+Replace the code in that chunk so that it summarizes `annual_income` in `loans_full_schema` with `mean_inc`, `sd_inc`, `median_inc`, and `iqr_inc` (using `mean()`, `sd()`, `median()`, and `IQR()`), each rounded to the nearest whole dollar with `round(..., 0)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it summarizes annual_income in loans_full_schema with mean_inc, sd_inc, median_inc, and iqr_inc (using mean(), sd(), median(), and IQR()), each rounded to the nearest whole dollar with round(..., 0). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-7-answer
+#| echo: true
+loans_full_schema |>
+  summarize(
+    mean_inc = round(mean(annual_income), 0),
+    sd_inc = round(sd(annual_income), 0),
+    median_inc = round(median(annual_income), 0),
+    iqr_inc = round(IQR(annual_income), 0)
+  )
+```
+
+###
+
+In a right-skewed distribution, the *mean* ($\bar{x}$) is pulled toward the long tail while the *median* splits the ordered observations in half, and *robust statistics* like the median and *interquartile range* ($\text{IQR} = Q_3 - Q_1$) resist extreme values that inflate the mean and *standard deviation* ($s$). Extreme high earners pull the mean borrower income to \$79,222 (with a standard deviation of \$64,734), more than \$14,000 above the median of \$65,000 (with an IQR of \$50,000).
+
+### Exercise 8
+
+Replace the code in that chunk so that it calculates, for `annual_income` in `loans_full_schema`, the quartiles `q1` (`quantile(annual_income, 0.25)`) and `q3` (`quantile(annual_income, 0.75)`), `iqr` (`IQR(annual_income)`), `upper_fence = q3 + 1.5 * iqr`, `n_upper_outliers = sum(annual_income > upper_fence)`, and `max_income = max(annual_income)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it calculates, for annual_income in loans_full_schema, the quartiles q1 (quantile(annual_income, 0.25)) and q3 (quantile(annual_income, 0.75)), iqr (IQR(annual_income)), upper_fence = q3 + 1.5 * iqr, n_upper_outliers = sum(annual_income > upper_fence), and max_income = max(annual_income). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-8-answer
+#| echo: true
+loans_full_schema |>
+  summarize(
+    q1 = quantile(annual_income, 0.25),
+    q3 = quantile(annual_income, 0.75),
+    iqr = IQR(annual_income),
+    upper_fence = q3 + 1.5 * iqr,
+    n_upper_outliers = sum(annual_income > upper_fence),
+    max_income = max(annual_income)
+  )
+```
+
+###
+
+In the context of a *box plot*, which graphs the *five-number summary* ($\text{min}, Q_1, Q_2, Q_3, \text{max}$), an *outlier* is any observation more than $1.5 \times \text{IQR}$ above $Q_3$ or below $Q_1$. With $Q_1 = \$45{,}000$ and $Q_3 = \$95{,}000$, the upper fence sits at \$170,000 and flags 508 borrowers—reaching \$2,300,000—as upper outliers.
+
+### Exercise 9
+
+Replace the code in that chunk so that it uses `bind_rows()` to build a three-row table comparing the sample size `n` and maximum Z-score `max_z = round((max(x) - mean(x)) / sd(x), 2)` for `head_l` in `possum`, `annual_income` in `loan50`, and `interest_rate` in `loan50`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it uses bind_rows() to build a three-row table comparing the sample size n and maximum Z-score max_z = round((max(x) - mean(x)) / sd(x), 2) for head_l in possum, annual_income in loan50, and interest_rate in loan50. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-9-answer
+#| echo: true
+bind_rows(
+  possum |>
+    summarize(
+      variable = "Possum head length (mm)",
+      n = n(),
+      max_z = round((max(head_l) - mean(head_l)) / sd(head_l), 2)
+    ),
+  loan50 |>
+    summarize(
+      variable = "Borrower annual income (USD)",
+      n = n(),
+      max_z = round((max(annual_income) - mean(annual_income)) / sd(annual_income), 2)
+    ),
+  loan50 |>
+    summarize(
+      variable = "Loan interest rate (%)",
+      n = n(),
+      max_z = round((max(interest_rate) - mean(interest_rate)) / sd(interest_rate), 2)
+    )
+)
+```
+
+###
+
+The *Z-score* of an observation, $Z = (x - \mu) / \sigma$, measures how many standard deviations it falls above or below the mean in unitless *standard units*, letting us compare relative position across variables with completely different units. Even though brushtail possum heads are measured in millimeters and incomes in dollars, the highest `loan50` income ($Z = 4.15$) is far more extreme than either the longest possum head ($Z = 2.94$) or the highest `loan50` interest rate ($Z = 2.92$).
+
+### Exercise 10
+
+Replace the code in that chunk so that it summarizes `interest_rate` in `loans_full_schema` by `verified_income`, reporting `n = n()`, `median_rate = round(median(interest_rate), 1)`, `iqr_rate = round(IQR(interest_rate), 1)`, and `mean_rate = round(mean(interest_rate), 1)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it summarizes interest_rate in loans_full_schema by verified_income, reporting n = n(), median_rate = round(median(interest_rate), 1), iqr_rate = round(IQR(interest_rate), 1), and mean_rate = round(mean(interest_rate), 1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-10-answer
+#| echo: true
+loans_full_schema |>
+  summarize(
+    n = n(),
+    median_rate = round(median(interest_rate), 1),
+    iqr_rate = round(IQR(interest_rate), 1),
+    mean_rate = round(mean(interest_rate), 1),
+    .by = verified_income
+  )
+```
+
+###
+
+When comparing numerical distributions across groups, we compare center and spread in context rather than taking group labels at face value. Borrowers whose income is `Verified` carry a median interest rate of 13.6% (IQR 7.6%), more than three percentage points above `Not Verified` borrowers at 10.4% (IQR 6.2%), because Lending Club requires verification on riskier loans.
+
+### Exercise 11
+
+Replace the summary in that chunk with parallel box plots of `interest_rate` on the y-axis by `verified_income` on the x-axis in `loans_full_schema` using `geom_boxplot()`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-11
+#| echo: false
+learnr2::question(
+  "Replace the summary in that chunk with parallel box plots of interest_rate on the y-axis by verified_income on the x-axis in loans_full_schema using geom_boxplot(). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-11-answer
+#| echo: true
+#| fig-alt: "Parallel box plots of interest_rate across Verified, Not Verified, and Source Verified borrowers in loans_full_schema. All three groups are right skewed with upper outliers above 25%, and Verified has the highest median and widest box."
+loans_full_schema |>
+  ggplot(aes(x = verified_income, y = interest_rate)) +
+  geom_boxplot()
+```
+
+###
+
+Parallel box plots display each group's median, middle 50% box, *whiskers*, and outliers on a common axis for quick visual comparison across multiple groups. Every verification group has a longer upper whisker and high-rate outliers above 25%, confirming right skew across all three groups.
+
+### Exercise 12
+
+Improve the box plot. Order `verified_income` by median `interest_rate` with `fct_reorder()`, format the y-axis with `label_percent(scale = 1)`, apply `theme_minimal()`, and add a Title Case title, a subtitle stating the finding comparing verified and unverified median rates, human-readable axis labels, and a caption naming Lending Club (Q1 2018) and the 10,000 loans. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-12
+#| echo: false
+learnr2::question(
+  "Improve the box plot. Order verified_income by median interest_rate with fct_reorder(), format the y-axis with label_percent(scale = 1), apply theme_minimal(), and add a Title Case title, a subtitle stating the finding comparing verified and unverified median rates, human-readable axis labels, and a caption naming Lending Club (Q1 2018) and the 10,000 loans. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-12-answer
+#| echo: true
+#| fig-alt: "Parallel box plots of annual interest rate by income verification status for 10,000 Lending Club loans, ordered from Not Verified (median 10.4%) to Source Verified (12.0%) to Verified (13.6%), with right skew and high-rate outliers in all three groups."
+loans_full_schema |>
+  ggplot(aes(x = fct_reorder(verified_income, interest_rate, .fun = median),
+             y = interest_rate)) +
+  geom_boxplot() +
+  scale_y_continuous(labels = label_percent(scale = 1)) +
+  theme_minimal() +
+  labs(
+    title = "Interest Rate by Income Verification Status",
+    subtitle = "Verified borrowers pay a higher median rate (13.6%) than unverified borrowers (10.4%)",
+    x = "Income Verification Status",
+    y = "Annual Interest Rate",
+    caption = "Source: Lending Club (Q1 2018), n = 10,000 loans"
+  )
+```
+
+###
+
+Summarizing the data in front of us belongs to *descriptive statistics*, whereas using sample data to generalize to a larger population belongs to *inferential statistics*. Ordering the boxes shows the steady climb from 10.4% (`Not Verified`) to 12.0% (`Source Verified`) and 13.6% (`Verified`), raising a data-collection question: why do verified borrowers pay more?
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```bash
+git add analysis.qmd
+git commit -m "Explore Lending Club loan distributions"
+git push
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: categorical-and-numerical-distributions-in-lending-club-loans-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message \"Explore Lending Club loan distributions\", and push. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+4a8b2c1 (HEAD -> main, origin/main) Explore Lending Club loan distributions
+9be04d2 Initial commit
+```
+
+###
+
+Statistical investigations form a feedback loop in which summarizing one dataset prompts a sharper question about how those observations were collected. Next we test why observational associations cannot prove causation and how random sampling and randomized experiments work.
+
+## Sampling bias and experimental design in the stent trial
+
+How researchers collect data determines whether they can draw a *generalization* to a population or a *causal conclusion* about a treatment. We first examine confounding and random sampling methods in `loans_full_schema`, and then analyze the randomized brain stent trial in `stent30` and `stent365`.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that summarizes `loans_full_schema` by `verified_income`, reporting `n = n()`, `mean_amount = round(mean(loan_amount), 0)`, `pct_low_grade = round(mean(grade %in% c("D", "E", "F", "G")) * 100, 1)`, and `mean_rate = round(mean(interest_rate), 1)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that summarizes loans_full_schema by verified_income, reporting n = n(), mean_amount = round(mean(loan_amount), 0), pct_low_grade = round(mean(grade %in% c(\"D\", \"E\", \"F\", \"G\")) * 100, 1), and mean_rate = round(mean(interest_rate), 1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-1-answer
+#| echo: true
+loans_full_schema |>
+  summarize(
+    n = n(),
+    mean_amount = round(mean(loan_amount), 0),
+    pct_low_grade = round(mean(grade %in% c("D", "E", "F", "G")) * 100, 1),
+    mean_rate = round(mean(interest_rate), 1),
+    .by = verified_income
+  )
+```
+
+###
+
+In an *observational study*, treatments are not imposed, so an observed association cannot prove causation when a *confounding variable* is associated with both the *explanatory variable* and the *response variable*. Underlying credit risk confounds income verification here: 31.4% of `Verified` loans carry low credit grades D through G (with a \$19,425 average loan), compared with just 11.7% of `Not Verified` loans (\$13,522 average).
+
+### Exercise 2
+
+Replace the code in that chunk so that it sets the random seed to 1 with `set.seed(1)` and builds a one-row `tibble()` comparing three mean `annual_income` values from `loans_full_schema` rounded to the nearest dollar: `pop_mean` across all 10,000 rows, `mortgage_only` across rows where `homeownership == "MORTGAGE"`, and `srs_200` from `slice_sample(loans_full_schema, n = 200)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it sets the random seed to 1 with set.seed(1) and builds a one-row tibble() comparing three mean annual_income values from loans_full_schema rounded to the nearest dollar: pop_mean across all 10,000 rows, mortgage_only across rows where homeownership == \"MORTGAGE\", and srs_200 from slice_sample(loans_full_schema, n = 200). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-2-answer
+#| echo: true
+set.seed(1)
+tibble(
+  pop_mean = round(mean(loans_full_schema$annual_income), 0),
+  mortgage_only = round(mean(filter(loans_full_schema, homeownership == "MORTGAGE")$annual_income), 0),
+  srs_200 = round(mean(slice_sample(loans_full_schema, n = 200)$annual_income), 0)
+)
+```
+
+###
+
+*Bias* in sampling is a systematic error that makes a statistic consistently overestimate or underestimate a parameter—whether through *undercoverage bias*, *voluntary response bias* in volunteer polls, *non-response bias*, or *response bias* from leading questions (even in a full-population *census*). Sampling only mortgage holders excludes renters and inflates the \$79,222 population mean to \$91,060, whereas a *simple random sample* of 200 borrowers lands near the truth at \$80,199 because every individual and every subset of size 200 had an equal chance of selection.
+
+### Exercise 3
+
+Replace the code in that chunk so that it sets the seed to 1, takes a stratified random sample of 50 loans per `homeownership` category in `loans_full_schema` using `slice_sample(n = 50, by = homeownership)`, and summarizes `n = n()` and `mean_rate = round(mean(interest_rate), 1)` by `homeownership`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it sets the seed to 1, takes a stratified random sample of 50 loans per homeownership category in loans_full_schema using slice_sample(n = 50, by = homeownership), and summarizes n = n() and mean_rate = round(mean(interest_rate), 1) by homeownership. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-3-answer
+#| echo: true
+set.seed(1)
+loans_full_schema |>
+  slice_sample(n = 50, by = homeownership) |>
+  summarize(
+    n = n(),
+    mean_rate = round(mean(interest_rate), 1),
+    .by = homeownership
+  )
+```
+
+###
+
+*Stratified sampling* divides the population into homogeneous groups called *strata* that are similar with respect to the outcome, and then selects a simple random sample within each stratum. Guaranteeing 50 loans from each housing group gives outright homeowners (`OWN`, only 13.5% of the dataset) the same 50-loan precision as mortgage holders and renters.
+
+### Exercise 4
+
+Replace the code in that chunk so that it sets the seed to 1, draws 3 random states (`sampled_states <- sample(unique(loans_full_schema$state), 3)`) and a random starting row (`start_row <- sample(1:50, 1)`), and uses `bind_rows()` to compare `n` and `mean_rate = round(mean(interest_rate), 1)` for a cluster sample of all loans in `sampled_states` versus a systematic sample of every 50th row starting at `start_row`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it sets the seed to 1, draws 3 random states (sampled_states <- sample(unique(loans_full_schema$state), 3)) and a random starting row (start_row <- sample(1:50, 1)), and uses bind_rows() to compare n and mean_rate = round(mean(interest_rate), 1) for a cluster sample of all loans in sampled_states versus a systematic sample of every 50th row starting at start_row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-4-answer
+#| echo: true
+set.seed(1)
+sampled_states <- sample(unique(loans_full_schema$state), 3)
+start_row <- sample(1:50, 1)
+
+bind_rows(
+  loans_full_schema |>
+    filter(state %in% sampled_states) |>
+    summarize(
+      method = "Cluster (3 states)",
+      n = n(),
+      mean_rate = round(mean(interest_rate), 1)
+    ),
+  loans_full_schema |>
+    slice(seq(start_row, n(), by = 50)) |>
+    summarize(
+      method = "Systematic (every 50th)",
+      n = n(),
+      mean_rate = round(mean(interest_rate), 1)
+    )
+)
+```
+
+###
+
+*Cluster sampling* randomly selects entire heterogeneous groups (*clusters*) and surveys every unit inside them, while *systematic sampling* picks a random starting point and selects every $k$th unit along a list—both avoiding the selection bias of a *convenience sample* or *anecdotal evidence*. Sampling all 708 borrowers in Pennsylvania, Mississippi, and New Jersey gives a 12.2% mean rate, and taking every 50th row (200 loans) gives 12.5%, both right beside the 12.4% population mean.
+
+### Exercise 5
+
+Now turn to the brain stent trial. Replace the code in that chunk so that it counts the number of patients in each `group` of `stent30`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-5
+#| echo: false
+learnr2::question(
+  "Now turn to the brain stent trial. Replace the code in that chunk so that it counts the number of patients in each group of stent30. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-5-answer
+#| echo: true
+stent30 |>
+  count(group)
+```
+
+###
+
+In an *experiment*, researchers impose *treatments* via *random assignment*, combine *replication* across many subjects with *direct control* of medical care, and compare groups so *extraneous variables* even out between groups. Researchers randomly assigned 224 at-risk stroke volunteers to the *treatment group* (a Wingspan brain stent plus medical management) and 227 to the *control group* (identical medical management without a stent).
+
+### Exercise 6
+
+Replace the code in that chunk so that it counts patients in `stent30` by both `group` and `outcome`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts patients in stent30 by both group and outcome. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-6-answer
+#| echo: true
+stent30 |>
+  count(group, outcome)
+```
+
+###
+
+A fake treatment called a *placebo* neutralizes the *placebo effect* and enables a *single-blind* (subjects unaware) or *double-blind* (both subjects and evaluating clinicians unaware) design. Because surgeons did not perform sham brain surgery on the 227 control patients, this trial could not be blinded, yet within 30 days 33 treatment patients suffered an objective stroke compared with only 13 control patients.
+
+### Exercise 7
+
+Replace the code in that chunk so that it stacks `stent30` and `stent365` into a tibble named `stent` with `bind_rows("30 days" = stent30, "365 days" = stent365, .id = "time")`, and then summarizes `prop_stroke = round(mean(outcome == "stroke"), 3)` by `time` and `group`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it stacks stent30 and stent365 into a tibble named stent with bind_rows(\"30 days\" = stent30, \"365 days\" = stent365, .id = \"time\"), and then summarizes prop_stroke = round(mean(outcome == \"stroke\"), 3) by time and group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-7-answer
+#| echo: true
+stent <- bind_rows(`30 days` = stent30, `365 days` = stent365, .id = "time")
+
+stent |>
+  summarize(prop_stroke = round(mean(outcome == "stroke"), 3),
+            .by = c(time, group))
+```
+
+###
+
+Random assignment overturned clinical intuition: 14.7% of stent patients had a stroke within 30 days versus 5.7% of control patients, and by 365 days the cumulative proportions reached 20.1% versus 12.3%. In an observational hospital registry, doctors could have blamed higher stroke rates on sicker patients receiving stents, whereas random assignment isolates the stent procedure itself as the cause.
+
+### Exercise 8
+
+Keep the `stent <- bind_rows(...)` line in that chunk, and replace the summary pipe so that it computes `prop_stroke = mean(outcome == "stroke")` by `time` and `group`, pivots `group` wider with `pivot_wider(names_from = group, values_from = prop_stroke)`, and rounds `treatment`, `control`, and `diff = treatment - control` to 3 decimal places. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-8
+#| echo: false
+learnr2::question(
+  "Keep the stent <- bind_rows(...) line in that chunk, and replace the summary pipe so that it computes prop_stroke = mean(outcome == \"stroke\") by time and group, pivots group wider with pivot_wider(names_from = group, values_from = prop_stroke), and rounds treatment, control, and diff = treatment - control to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-8-answer
+#| echo: true
+stent <- bind_rows(`30 days` = stent30, `365 days` = stent365, .id = "time")
+
+stent |>
+  summarize(prop_stroke = mean(outcome == "stroke"),
+            .by = c(time, group)) |>
+  pivot_wider(names_from = group, values_from = prop_stroke) |>
+  mutate(
+    treatment = round(treatment, 3),
+    control = round(control, 3),
+    diff = round(treatment - control, 3)
+  )
+```
+
+###
+
+A difference between treatment groups is *statistically significant* when it is too large to plausibly arise from random assignment variation alone, as in the 9.0-point excess stroke risk at 30 days (0.090) and 7.8-point excess at 365 days (0.078). Because the 451 participants were volunteers with severe intracranial stenosis rather than a random sample of all stroke patients, this causal conclusion applies to similar patients treated with the Wingspan stent rather than all patients or all stents.
+
+### Exercise 9
+
+Add a new chunk below your `stent` chunk that sets the seed to 1 (`set.seed(1)`), creates a 400-patient `tibble(risk_block = rep(c("High risk", "Moderate risk"), each = 200))`, assigns equal treatment and control counts *within* each block using `mutate(group = sample(rep(c("treatment", "control"), each = 100)), .by = risk_block)`, and counts `risk_block` and `group`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-9
+#| echo: false
+learnr2::question(
+  "Add a new chunk below your stent chunk that sets the seed to 1 (set.seed(1)), creates a 400-patient tibble(risk_block = rep(c(\"High risk\", \"Moderate risk\"), each = 200)), assigns equal treatment and control counts within each block using mutate(group = sample(rep(c(\"treatment\", \"control\"), each = 100)), .by = risk_block), and counts risk_block and group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-9-answer
+#| echo: true
+set.seed(1)
+tibble(risk_block = rep(c("High risk", "Moderate risk"), each = 200)) |>
+  mutate(group = sample(rep(c("treatment", "control"), each = 100)),
+         .by = risk_block) |>
+  count(risk_block, group)
+```
+
+###
+
+Whereas a *completely randomized design* assigns all subjects at once without grouping, a *blocked design* first separates subjects into homogeneous *blocks* on a prognostic variable and randomizes within each block, guaranteeing an exact 100-to-100 split in both risk tiers. A *matched pairs design* uses blocks of size two—either matching two nearly identical subjects or giving each subject both treatments in randomized order.
+
+### Exercise 10
+
+Replace the code in that second chunk with a bar chart of `prop_stroke = mean(outcome == "stroke")` by `group` from `stent`, faceted by `time` with `facet_wrap(~ time)`, using `geom_col()`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that second chunk with a bar chart of prop_stroke = mean(outcome == \"stroke\") by group from stent, faceted by time with facet_wrap(~ time), using geom_col(). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-10-answer
+#| echo: true
+#| fig-alt: "Bar chart of stroke proportions by group (control and treatment) faceted into 30 days and 365 days panels. In both panels the treatment bar is much taller, about 0.15 versus 0.06 at 30 days and 0.20 versus 0.12 at 365 days."
+stent |>
+  summarize(prop_stroke = mean(outcome == "stroke"),
+            .by = c(time, group)) |>
+  ggplot(aes(x = group, y = prop_stroke)) +
+  geom_col() +
+  facet_wrap(~ time)
+```
+
+###
+
+Placing both follow-up windows side by side on a shared proportion scale highlights that the harm of stenting emerged immediately and persisted over the full year. In both panels the `treatment` bar rises well above the `control` bar, contradicting doctors' pre-trial expectation that opening narrowed brain arteries with stents would prevent strokes.
+
+### Exercise 11
+
+Improve the bar chart. Put `"30 days"` first with `fct_relevel()`, convert `group` to title case with `str_to_title()`, add percentage labels above each bar using `geom_text()` and `label_percent(accuracy = 0.1)`, format the y-axis with `label_percent()` and `expand = expansion(mult = c(0, 0.15))`, apply `theme_minimal()`, and add a Title Case title, a takeaway subtitle citing 14.7% versus 5.7% at 30 days, human-readable axis labels, and a source caption for the 451 patients in Chimowitz et al. (2011). Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-11
+#| echo: false
+learnr2::question(
+  "Improve the bar chart. Put \"30 days\" first with fct_relevel(), convert group to title case with str_to_title(), add percentage labels above each bar using geom_text() and label_percent(accuracy = 0.1), format the y-axis with label_percent() and expand = expansion(mult = c(0, 0.15)), apply theme_minimal(), and add a Title Case title, a takeaway subtitle citing 14.7% versus 5.7% at 30 days, human-readable axis labels, and a source caption for the 451 patients in Chimowitz et al. (2011). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-bias-and-experimental-design-in-the-stent-trial-11-answer
+#| echo: true
+#| fig-alt: "Faceted bar chart of stroke rates in the brain stent experiment at 30 days and 365 days for 451 patients. At 30 days, 14.7% of Treatment patients had a stroke versus 5.7% of Control patients, rising to 20.1% versus 12.3% at 365 days."
+stent |>
+  summarize(prop_stroke = mean(outcome == "stroke"),
+            .by = c(time, group)) |>
+  mutate(
+    time = fct_relevel(time, "30 days"),
+    group = str_to_title(group)
+  ) |>
+  ggplot(aes(x = group, y = prop_stroke)) +
+  geom_col() +
+  geom_text(aes(label = label_percent(accuracy = 0.1)(prop_stroke)),
+            vjust = -0.5) +
+  facet_wrap(~ time) +
+  scale_y_continuous(labels = label_percent(),
+                     expand = expansion(mult = c(0, 0.15))) +
+  theme_minimal() +
+  labs(
+    title = "Stroke Rates in the Brain Stent Experiment",
+    subtitle = "Patients assigned to stents suffered more strokes at 30 days (14.7% vs 5.7%) and 365 days",
+    x = "Assigned Group",
+    y = "Patients Who Had a Stroke",
+    caption = "Source: Chimowitz et al. (2011), n = 451 patients"
+  )
+```
+
+###
+
+Random sampling and random assignment solve two distinct problems: random sampling from a population justifies *generalization*, while random assignment to treatments justifies *causation*. Because enrollment in the SAMMPRIS trial stopped early after 14.7% of stented patients suffered strokes within 30 days versus 5.7% on medical therapy alone, randomized design directly protected future stroke patients.
+
+## Summary
+
+This tutorial covered [Chapter 1: Exploring one-variable data and collecting data](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_one_variable_data_collecting_data) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You have learned how to summarize categorical and numerical distributions with tables, graphs, and robust statistics, how random sampling avoids bias when generalizing to a population, and why only a randomized experiment can establish cause and effect.
+
+For the brain stent clinical trial itself, read Chimowitz et al. (2011), "[Stenting versus Aggressive Medical Therapy for Intracranial Arterial Stenosis](https://doi.org/10.1056/NEJMoa1105335)," in the *New England Journal of Medicine*. For more on structuring data frames with one case per row and one variable per column, read Hadley Wickham's "[Tidy Data](https://doi.org/10.18637/jss.v059.i10)" in the *Journal of Statistical Software*.
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/exploring-and-collecting-data/blob/main/analysis.qmd`.
+
+###
+
+Your document pairs an observational lending dataset where credit risk confounds verification with a randomized clinical trial where stents caused strokes.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/exploring-and-collecting-data/`.
+
+###
+
+Always check how data were collected before generalizing to a population or claiming cause and effect.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "exploring-and-collecting-data")
+```

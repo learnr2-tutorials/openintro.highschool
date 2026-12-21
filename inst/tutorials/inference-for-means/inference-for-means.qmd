@@ -1,0 +1,1148 @@
+---
+title: "Inference for Numerical Data: Means"
+subtitle: "One-sample and paired t-inference for road races and UCLA textbooks, and two-sample t-tests for newborn weights and stem-cell therapy."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 4
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(openintro)
+library(cherryblossom)
+library(broom)
+library(scales)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 4: Inference for numerical data: means](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_inference_for_means) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You will learn to model the sampling distribution of a sample mean with the t-distribution, construct confidence intervals and hypothesis tests for single means and paired differences, and compare two independent group means using Welch two-sample t-procedures.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `inference-for-means`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Inference for Numerical Data: Means"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named inference-for-means. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Inference for Numerical Data: Means\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+In earlier chapters we used the normal and chi-square distributions for counts and proportions, and now we turn to numerical data using a family of bell-shaped curves called the *t-distribution*. In each setting, the inference framework stays the same: choose a point estimate or test statistic, verify conditions for its sampling distribution, and quantify uncertainty with a confidence interval or p-value.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[openintro](https://openintrostat.github.io/openintro/)**, **[cherryblossom](https://openintrostat.github.io/cherryblossom/)**, **[broom](https://broom.tidymodels.org/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, openintro, cherryblossom, broom, and scales, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(openintro)
+library(cherryblossom)
+library(broom)
+library(scales)
+```
+
+###
+
+**cherryblossom** provides `run17`, the complete roster of finishers from the 2017 Cherry Blossom Run in Washington, DC, while **openintro** supplies our UCLA textbook, North Carolina birth, and sheep stem-cell datasets. **broom** turns `t.test()` results into tidy tibbles with `tidy()`, and **scales** formats dollar amounts cleanly in tables and plot axes.
+
+## Sampling distributions, one-sample t-intervals, and paired differences
+
+Having an entire race population in `run17` lets us watch how sample means behave across repeated random samples before moving to real studies where only one sample is available. We then apply one-sample t-procedures to paired textbook prices from the UCLA Bookstore and Amazon in 2010 (`textbooks`) and Fall 2018 (`ucla_textbooks_f18`).
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that filters `run17` to 10-mile finishers with a recorded net time (`event == "10 Mile"` and `!is.na(net_sec)`), converts `net_sec` to minutes (`time_min = net_sec / 60`), and summarizes `N = n()`, `mu = round(mean(time_min), 1)`, `sigma = round(sd(time_min), 1)`, and `sigma_xbar = round(sd(time_min) / sqrt(100), 2)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that filters run17 to 10-mile finishers with a recorded net time (event == \"10 Mile\" and !is.na(net_sec)), converts net_sec to minutes (time_min = net_sec / 60), and summarizes N = n(), mu = round(mean(time_min), 1), sigma = round(sd(time_min), 1), and sigma_xbar = round(sd(time_min) / sqrt(100), 2). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-1-answer
+#| echo: true
+run17 |>
+  filter(event == "10 Mile", !is.na(net_sec)) |>
+  mutate(time_min = net_sec / 60) |>
+  summarize(
+    N = n(),
+    mu = round(mean(time_min), 1),
+    sigma = round(sd(time_min), 1),
+    sigma_xbar = round(sd(time_min) / sqrt(100), 2)
+  )
+```
+
+###
+
+The *sampling distribution* of a sample mean $\bar{x}$ is centered at $\mu_{\bar{x}} = \mu$ with standard deviation $\sigma_{\bar{x}} = \sigma / \sqrt{n}$ whenever a random sample without replacement takes less than 10% of the population ($n < 0.10 N$). Across all $N = 17{,}442$ 10-mile finishers, individual times vary around `mu` = 97.8 minutes with `sigma` = 16.9 minutes, whereas averages of $n = 100$ runners vary by just `sigma_xbar` = 1.69 minutes because fast and slow runners balance out.
+
+### Exercise 2
+
+In real studies $\sigma$ is unknown, so we estimate $\sigma_{\bar{x}}$ with the *standard error* $SE_{\bar{x}} = s / \sqrt{n}$ and replace the normal model with a t-distribution. Replace the code in that chunk with `tibble(df = c(2, 5, 18, 30, 100, Inf))` and add `t_star_95 = round(qt(0.975, df = df), 3)` and `two_tail_gt_2 = round(2 * pt(2, df = df, lower.tail = FALSE), 3)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with tibble(df = c(2, 5, 18, 30, 100, Inf)) and add t_star_95 = round(qt(0.975, df = df), 3) and two_tail_gt_2 = round(2 * pt(2, df = df, lower.tail = FALSE), 3). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-2-answer
+#| echo: true
+tibble(df = c(2, 5, 18, 30, 100, Inf)) |>
+  mutate(
+    t_star_95 = round(qt(0.975, df = df), 3),
+    two_tail_gt_2 = round(2 * pt(2, df = df, lower.tail = FALSE), 3)
+  )
+```
+
+###
+
+Centered at zero and indexed by *degrees of freedom* ($df$), the t-distribution has thicker tails than the standard normal model to account for the extra variability introduced by estimating $\sigma$ with $s$. At `df` = 2, 18.4% of the area falls beyond $\pm 2$ (`t_star_95` = 4.30), but by `df` = 30 (`t_star_95` = 2.04) and `df` = 100 (`t_star_95` = 1.98) the curve is nearly indistinguishable from the standard normal row `Inf` (`1.96` and `0.046`).
+
+### Exercise 3
+
+In 2006, Cherry Blossom 10-mile finishers averaged 93.3 minutes. Replace the code in that chunk so that it sets the seed to 1 (`set.seed(1)`), filters `run17` to 10-mile finishers with non-missing `net_sec`, draws `slice_sample(n = 100)`, converts `net_sec / 60` to minutes, runs `t.test(mu = 93.3)`, tidies the result with `tidy()`, and selects `estimate`, `statistic`, `p.value`, `parameter`, `conf.low`, and `conf.high` with `estimate` and `conf.low` rounded to 1 decimal place, `statistic` to 2, and `p.value` to 4. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it sets the seed to 1 (set.seed(1)), filters run17 to 10-mile finishers with non-missing net_sec, draws slice_sample(n = 100), converts net_sec / 60 to minutes, runs t.test(mu = 93.3), tidies the result with tidy(), and selects estimate, statistic, p.value, parameter, conf.low, and conf.high with estimate and conf.low rounded to 1 decimal place, statistic to 2, and p.value to 4. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-3-answer
+#| echo: true
+set.seed(1)
+run17 |>
+  filter(event == "10 Mile", !is.na(net_sec)) |>
+  slice_sample(n = 100) |>
+  mutate(time_min = net_sec / 60) |>
+  pull(time_min) |>
+  t.test(mu = 93.3) |>
+  tidy() |>
+  select(estimate, statistic, p.value, parameter, conf.low, conf.high) |>
+  mutate(
+    estimate = round(estimate, 1),
+    conf.low = round(conf.low, 1),
+    conf.high = round(conf.high, 0),
+    statistic = round(statistic, 2),
+    p.value = round(p.value, 4)
+  )
+```
+
+###
+
+When observations are independent and either $n \ge 30$ or the population is nearly normal, a *one-sample t-interval* $\bar{x} \pm t^\star (s / \sqrt{n})$ and *one-sample t-test* $T = (\bar{x} - \mu_0) / (s / \sqrt{n})$ use $df = n - 1$ degrees of freedom. With $n = 100$ (`parameter` = 99), our sample mean of 98.8 minutes yields `statistic` = 3.30 (`p.value` = 0.0013) and a 95% interval from 95.5 to about 102 minutes, excluding the 2006 benchmark of 93.3 minutes and capturing the true 2017 population mean of 97.8 minutes.
+
+### Exercise 4
+
+Check what "95% confidence" means across repeated samples. Replace the code in that chunk so that it sets the seed to 1 (`set.seed(1)`), extracts all 10-mile finish times in minutes from `run17` into `times_10m`, draws 1,000 random samples of size $n = 30$ with `map()`, runs `t.test()` on each sample, and summarizes `mean_xbar = round(mean(xbar), 1)`, `sd_xbar = round(sd(xbar), 2)`, and `coverage_95 = round(mean(low <= mean(times_10m) & mean(times_10m) <= high), 3)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it sets the seed to 1 (set.seed(1)), extracts all 10-mile finish times in minutes from run17 into times_10m, draws 1,000 random samples of size n = 30 with map(), runs t.test() on each sample, and summarizes mean_xbar = round(mean(xbar), 1), sd_xbar = round(sd(xbar), 2), and coverage_95 = round(mean(low <= mean(times_10m) & mean(times_10m) <= high), 3). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-4-answer
+#| echo: true
+set.seed(1)
+times_10m <- run17 |>
+  filter(event == "10 Mile", !is.na(net_sec)) |>
+  mutate(time_min = net_sec / 60) |>
+  pull(time_min)
+
+tibble(rep = 1:1000) |>
+  mutate(
+    ci = map(rep, \(i) {
+      tt <- t.test(sample(times_10m, size = 30))
+      tibble(
+        xbar = unname(tt$estimate),
+        low = tt$conf.int[1],
+        high = tt$conf.int[2]
+      )
+    })
+  ) |>
+  unnest(ci) |>
+  summarize(
+    mean_xbar = round(mean(xbar), 1),
+    sd_xbar = round(sd(xbar), 2),
+    coverage_95 = round(mean(low <= mean(times_10m) & mean(times_10m) <= high), 3)
+  )
+```
+
+###
+
+By the *Central Limit Theorem*, the sampling distribution of $\bar{x}$ becomes nearly normal by $n = 30$, and a 95% confidence level means that in repeated random sampling of the same size from the same population, approximately 95% of constructed intervals capture $\mu$. Across 1,000 simulated samples of 30 runners, `mean_xbar` = 97.9 minutes and `sd_xbar` = 3.10 minutes match theory ($16.86 / \sqrt{30} = 3.08$), while 94.5% (`coverage_95` = 0.945) of the 95% t-intervals capture the true population mean.
+
+### Exercise 5
+
+Now turn to paired data in `textbooks`, which records new textbook prices at the UCLA Bookstore (`ucla_new`) and on Amazon (`amaz_new`) for 73 UCLA courses in 2010. Replace the code in that chunk so that it summarizes `textbooks` with `n = n()` and `min_ucla`, `max_ucla`, `mean_ucla`, `sd_ucla`, `mean_amaz`, and `sd_amaz` formatted with `label_dollar(accuracy = 0.01)()`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it summarizes textbooks with n = n() and min_ucla, max_ucla, mean_ucla, sd_ucla, mean_amaz, and sd_amaz formatted with label_dollar(accuracy = 0.01)(). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-5-answer
+#| echo: true
+textbooks |>
+  summarize(
+    n = n(),
+    min_ucla = label_dollar(accuracy = 0.01)(min(ucla_new)),
+    max_ucla = label_dollar(accuracy = 0.01)(max(ucla_new)),
+    mean_ucla = label_dollar(accuracy = 0.01)(mean(ucla_new)),
+    sd_ucla = label_dollar(accuracy = 0.01)(sd(ucla_new)),
+    mean_amaz = label_dollar(accuracy = 0.01)(mean(amaz_new)),
+    sd_amaz = label_dollar(accuracy = 0.01)(sd(amaz_new))
+  )
+```
+
+###
+
+Two sets of observations are *paired* if each observation in one set has a special correspondence or connection with exactly one observation in the other set. Here each of the 73 rows links the UCLA Bookstore price and Amazon price of the exact same course book, and raw course prices span more than \$200—from \$10.50 to \$214.00 at UCLA (`sd_ucla` = \$59.66) alongside `mean_ucla` = \$72.22 versus `mean_amaz` = \$59.46.
+
+### Exercise 6
+
+See why pairing matters for precision. Replace the code in that chunk so that it computes `diff = ucla_new - amaz_new` on `textbooks` and summarizes `n = n()` together with `mean_diff`, `sd_diff`, `paired_se = sd(diff) / sqrt(n())`, and `naive_se = sqrt(sd(ucla_new)^2 / n() + sd(amaz_new)^2 / n())`, each formatted with `label_dollar(accuracy = 0.01)()`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it computes diff = ucla_new - amaz_new on textbooks and summarizes n = n() together with mean_diff, sd_diff, paired_se = sd(diff) / sqrt(n()), and naive_se = sqrt(sd(ucla_new)^2 / n() + sd(amaz_new)^2 / n()), each formatted with label_dollar(accuracy = 0.01)(). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-6-answer
+#| echo: true
+textbooks |>
+  mutate(diff = ucla_new - amaz_new) |>
+  summarize(
+    n = n(),
+    mean_diff = label_dollar(accuracy = 0.01)(mean(diff)),
+    sd_diff = label_dollar(accuracy = 0.01)(sd(diff)),
+    paired_se = label_dollar(accuracy = 0.01)(sd(diff) / sqrt(n())),
+    naive_se = label_dollar(accuracy = 0.01)(sqrt(sd(ucla_new)^2 / n() + sd(amaz_new)^2 / n()))
+  )
+```
+
+###
+
+To analyze paired numerical data, we subtract in a consistent order to produce a single sample of differences and estimate $\mu_d$ with $\bar{x}_d$ and $SE_{\bar{x}_d} = s_d / \sqrt{n_d}$. Subtracting within each book cancels the huge price gap between cheap novels and expensive science textbooks, shrinking the standard error more than fivefold from `naive_se` = \$9.04 to `paired_se` = \$1.67 around `mean_diff` = \$12.76.
+
+### Exercise 7
+
+Replace the code in that chunk so that it runs a one-sample `t.test()` on `textbooks$ucla_new - textbooks$amaz_new`, tidies the result with `tidy()`, and formats `estimate`, `conf_low`, and `conf_high` with `label_dollar(accuracy = 0.01)()` alongside `statistic = round(statistic, 2)`, `df = parameter`, and `p_value = p.value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it runs a one-sample t.test() on textbooks$ucla_new - textbooks$amaz_new, tidies the result with tidy(), and formats estimate, conf_low, and conf_high with label_dollar(accuracy = 0.01)() alongside statistic = round(statistic, 2), df = parameter, and p_value = p.value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-7-answer
+#| echo: true
+t.test(textbooks$ucla_new - textbooks$amaz_new) |>
+  tidy() |>
+  transmute(
+    estimate = label_dollar(accuracy = 0.01)(estimate),
+    conf_low = label_dollar(accuracy = 0.01)(conf.low),
+    conf_high = label_dollar(accuracy = 0.01)(conf.high),
+    statistic = round(statistic, 2),
+    df = parameter,
+    p_value = p.value
+  )
+```
+
+###
+
+With $n_d = 73 \ge 30$ randomly sampled courses, the paired one-sample t-procedures apply on `df` = 72 even if price differences are skewed. We are 95% confident that the UCLA Bookstore charged between \$9.44 and \$16.09 more on average than Amazon in 2010 (`estimate` = \$12.76), and `statistic` = 7.65 (`p_value` = $6.93 \times 10^{-11}$) overwhelmingly rejects $H_0: \mu_d = 0$.
+
+### Exercise 8
+
+Eight years later, OpenIntro sampled 201 Fall 2018 UCLA courses in `ucla_textbooks_f18` to see whether campus bookstores had adapted to online competition. Replace the code in that chunk so that it filters `ucla_textbooks_f18` to rows where both `bookstore_new` and `amazon_new` are non-missing, computes `price_diff = bookstore_new - amazon_new`, and summarizes `n = n()`, `mean_diff`, `sd_diff`, `se_diff`, `min_diff`, and `max_diff` formatted with `label_dollar(accuracy = 0.01)()`, plus `n_amazon_higher = sum(price_diff < 0)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it filters ucla_textbooks_f18 to rows where both bookstore_new and amazon_new are non-missing, computes price_diff = bookstore_new - amazon_new, and summarizes n = n(), mean_diff, sd_diff, se_diff, min_diff, and max_diff formatted with label_dollar(accuracy = 0.01)(), plus n_amazon_higher = sum(price_diff < 0). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-8-answer
+#| echo: true
+ucla_textbooks_f18 |>
+  filter(!is.na(bookstore_new), !is.na(amazon_new)) |>
+  mutate(price_diff = bookstore_new - amazon_new) |>
+  summarize(
+    n = n(),
+    mean_diff = label_dollar(accuracy = 0.01)(mean(price_diff)),
+    sd_diff = label_dollar(accuracy = 0.01)(sd(price_diff)),
+    se_diff = label_dollar(accuracy = 0.01)(sd(price_diff) / sqrt(n())),
+    min_diff = label_dollar(accuracy = 0.01)(min(price_diff)),
+    max_diff = label_dollar(accuracy = 0.01)(max(price_diff)),
+    n_amazon_higher = sum(price_diff < 0)
+  )
+```
+
+###
+
+Although the 68 Fall 2018 differences are strongly right-skewed—stretching from -\$12.19 to \$75.20 around `mean_diff` = \$3.58 (`se_diff` = \$1.63)—having $n_d = 68 \ge 30$ makes the t-distribution safe for inference on $\mu_d$. Notice also that an average advantage does not apply to every individual book: in 26 of the 68 courses (`n_amazon_higher` = 26), Amazon actually cost more than the UCLA Bookstore.
+
+### Exercise 9
+
+Replace the code in that chunk so that it uses `bind_rows()` to combine the 2010 differences from `textbooks` (`cohort = "2010 (n = 73)"`) and the non-missing Fall 2018 differences from `ucla_textbooks_f18` (`cohort = "Fall 2018 (n = 68)"`), runs `tidy(t.test(price_diff))` by `cohort`, and prints `cohort`, `estimate`, `conf_low`, and `conf_high` (formatted with `label_dollar(accuracy = 0.01)()`), `statistic = round(statistic, 2)`, `df = parameter`, and `p_value = p.value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it uses bind_rows() to combine the 2010 differences from textbooks (cohort = \"2010 (n = 73)\") and the non-missing Fall 2018 differences from ucla_textbooks_f18 (cohort = \"Fall 2018 (n = 68)\"), runs tidy(t.test(price_diff)) by cohort, and prints cohort, estimate, conf_low, and conf_high (formatted with label_dollar(accuracy = 0.01)()), statistic = round(statistic, 2), df = parameter, and p_value = p.value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-9-answer
+#| echo: true
+bind_rows(
+  textbooks |>
+    transmute(cohort = "2010 (n = 73)", price_diff = ucla_new - amaz_new),
+  ucla_textbooks_f18 |>
+    filter(!is.na(bookstore_new), !is.na(amazon_new)) |>
+    transmute(cohort = "Fall 2018 (n = 68)", price_diff = bookstore_new - amazon_new)
+) |>
+  summarize(tt = list(tidy(t.test(price_diff))), .by = cohort) |>
+  unnest(tt) |>
+  transmute(
+    cohort,
+    estimate = label_dollar(accuracy = 0.01)(estimate),
+    conf_low = label_dollar(accuracy = 0.01)(conf.low),
+    conf_high = label_dollar(accuracy = 0.01)(conf.high),
+    statistic = round(statistic, 2),
+    df = parameter,
+    p_value = p.value
+  )
+```
+
+###
+
+A two-sided test at $\alpha = 0.05$ rejects $H_0: \mu_d = 0$ precisely when \$0.00 falls outside the 95% confidence interval. By Fall 2018 the mean bookstore markup had shrunk from \$12.76 (`statistic` = 7.65) to \$3.58, yet the 95% interval (\$0.33 to \$6.83) still stayed entirely above zero (`statistic` = 2.2, `df` = 67, `p_value` = 0.0312).
+
+### Exercise 10
+
+Add a new chunk below your paired comparison table that binds the 2010 and Fall 2018 `price_diff` rows and plots a faceted histogram (`binwidth = 5`) with `facet_wrap(~ cohort, ncol = 1)` and a vertical reference line at `0` using `geom_vline(xintercept = 0)`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-10
+#| echo: false
+learnr2::question(
+  "Add a new chunk below your paired comparison table that binds the 2010 and Fall 2018 price_diff rows and plots a faceted histogram (binwidth = 5) with facet_wrap(~ cohort, ncol = 1) and a vertical reference line at 0 using geom_vline(xintercept = 0). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-10-answer
+#| echo: true
+#| fig-alt: "Stacked histograms of within-course textbook price differences (UCLA Bookstore minus Amazon) for 2010 (n = 73) and Fall 2018 (n = 68), with a vertical line at zero. In 2010 most books sit well to the right of zero, whereas in Fall 2018 the main peak clusters tightly near zero with a few large positive outliers."
+bind_rows(
+  textbooks |>
+    transmute(cohort = "2010 (n = 73)", price_diff = ucla_new - amaz_new),
+  ucla_textbooks_f18 |>
+    filter(!is.na(bookstore_new), !is.na(amazon_new)) |>
+    transmute(cohort = "Fall 2018 (n = 68)", price_diff = bookstore_new - amazon_new)
+) |>
+  ggplot(aes(x = price_diff)) +
+  geom_histogram(binwidth = 5) +
+  geom_vline(xintercept = 0) +
+  facet_wrap(~ cohort, ncol = 1)
+```
+
+###
+
+Stacking the two cohorts on a shared horizontal axis shows how the distribution shifted toward price parity over eight years. In 2010 nearly the entire histogram lay above zero, whereas in Fall 2018 most courses clustered right around zero while four books with markups above \$20 pulled the right tail out to \$75.20.
+
+### Exercise 11
+
+Improve the faceted histogram. Align bins on zero (`boundary = 0`, `color = "white"`), make the zero benchmark dashed (`linetype = "dashed"`), add a solid `"firebrick"` vertical line in each panel at that cohort's sample mean difference, format the x-axis with `label_dollar()`, apply `theme_minimal()`, and add a Title Case title, a takeaway subtitle citing \$12.76 in 2010 versus \$3.58 in Fall 2018, human-readable axis labels, and a source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-11
+#| echo: false
+learnr2::question(
+  "Improve the faceted histogram. Align bins on zero (boundary = 0, color = \"white\"), make the zero benchmark dashed (linetype = \"dashed\"), add a solid \"firebrick\" vertical line in each panel at that cohort's sample mean difference, format the x-axis with label_dollar(), apply theme_minimal(), and add a Title Case title, a takeaway subtitle citing $12.76 in 2010 versus $3.58 in Fall 2018, human-readable axis labels, and a source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-11-answer
+#| echo: true
+#| fig-alt: "Faceted histograms of within-course textbook price differences (UCLA Bookstore minus Amazon) for 2010 (n = 73) and Fall 2018 (n = 68), with a dashed vertical line at $0 and solid red lines at each cohort's mean difference. The mean UCLA Bookstore markup dropped from $12.76 per textbook in 2010 to $3.58 in Fall 2018."
+ucla_both <- bind_rows(
+  textbooks |>
+    transmute(cohort = "2010 (n = 73)", price_diff = ucla_new - amaz_new),
+  ucla_textbooks_f18 |>
+    filter(!is.na(bookstore_new), !is.na(amazon_new)) |>
+    transmute(cohort = "Fall 2018 (n = 68)", price_diff = bookstore_new - amazon_new)
+)
+
+ucla_both |>
+  ggplot(aes(x = price_diff)) +
+  geom_histogram(binwidth = 5, boundary = 0, color = "white") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_vline(
+    data = summarize(ucla_both, mean_diff = mean(price_diff), .by = cohort),
+    aes(xintercept = mean_diff),
+    color = "firebrick",
+    linewidth = 0.8
+  ) +
+  facet_wrap(~ cohort, ncol = 1) +
+  scale_x_continuous(labels = label_dollar()) +
+  theme_minimal() +
+  labs(
+    title = "UCLA Bookstore Markup Over Amazon, 2010 vs. Fall 2018",
+    subtitle = "Mean within-course markup fell from $12.76 in 2010 to $3.58 in Fall 2018 (red lines)",
+    x = "Within-Course Price Difference (UCLA Bookstore Minus Amazon)",
+    y = "Courses",
+    caption = "Source: UCLA course textbook surveys in 2010 (n = 73) and Fall 2018 (n = 68)"
+  )
+```
+
+###
+
+Notice that because `label_dollar()` puts dollar signs directly on the tick labels, the horizontal axis label omits a redundant dollar unit. Together, the dashed zero line and red mean lines show both the narrowing average markup (\$12.76 down to \$3.58) and why checking individual prices still pays off when 26 of 68 Fall 2018 books were cheaper at the campus bookstore.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Analyze one-sample and paired t-inference
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-one-sample-t-intervals-and-paired-differences-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Analyze one-sample and paired t-inference In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+8c4b2e1 (HEAD -> main, origin/main) Analyze one-sample and paired t-inference
+3a91f04 Initial commit
+```
+
+###
+
+Paired inference reduced two prices per course to a single column of differences, but many studies compare two separate groups that have no one-to-one pairing at all. Next we estimate and test $\mu_1 - \mu_2$ for independent samples in observational birth records and a randomized preclinical stem-cell trial.
+
+## Two-sample t-intervals and tests for independent groups
+
+To compare two independent groups, we first calculate each group's mean separately and take their difference $\bar{x}_1 - \bar{x}_2$, rather than subtracting row by row. We apply Welch two-sample t-procedures first to 1,000 North Carolina birth records (`ncbirths`) and then to an 18-sheep heart-attack experiment (`stem_cell`).
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that filters `ncbirths` to rows with non-missing `habit` and `weight` and summarizes `n = n()`, `mean_wt = round(mean(weight), 2)`, `sd_wt = round(sd(weight), 2)`, `min_wt = round(min(weight), 2)`, and `max_wt = round(max(weight), 2)` by `habit`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that filters ncbirths to rows with non-missing habit and weight and summarizes n = n(), mean_wt = round(mean(weight), 2), sd_wt = round(sd(weight), 2), min_wt = round(min(weight), 2), and max_wt = round(max(weight), 2) by habit. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-1-answer
+#| echo: true
+ncbirths |>
+  filter(!is.na(habit), !is.na(weight)) |>
+  summarize(
+    n = n(),
+    mean_wt = round(mean(weight), 2),
+    sd_wt = round(sd(weight), 2),
+    min_wt = round(min(weight), 2),
+    max_wt = round(max(weight), 2),
+    .by = habit
+  )
+```
+
+###
+
+Two-sample t-procedures require independence within and between groups plus either nearly normal populations or sample sizes of at least 30 in both groups ($n_1 \ge 30$ and $n_2 \ge 30$). One record in `ncbirths` is missing `habit`, leaving 126 smoking mothers (`mean_wt` = 6.83 lbs) and 873 nonsmoking mothers (`mean_wt` = 7.14 lbs), and even though premature births create left skew down to 1.00 pound, both sample sizes easily clear 30 and represent well under 10% of North Carolina births.
+
+### Exercise 2
+
+Calculate the point estimate, standard error, and T-statistic directly from those group summaries. Replace the code in that chunk so that it summarizes `n = n()`, `mean_wt = mean(weight)`, and `sd_wt = sd(weight)` by `habit` (after dropping missing `habit` and `weight`), and then summarizes `diff_means = round(mean_wt[habit == "smoker"] - mean_wt[habit == "nonsmoker"], 2)`, `se_diff = round(sqrt(sum(sd_wt^2 / n)), 3)`, and `t_stat = round((mean_wt[habit == "smoker"] - mean_wt[habit == "nonsmoker"]) / sqrt(sum(sd_wt^2 / n)), 2)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it summarizes n = n(), mean_wt = mean(weight), and sd_wt = sd(weight) by habit (after dropping missing habit and weight), and then summarizes diff_means = round(mean_wt[habit == \"smoker\"] - mean_wt[habit == \"nonsmoker\"], 2), se_diff = round(sqrt(sum(sd_wt^2 / n)), 3), and t_stat = round((mean_wt[habit == \"smoker\"] - mean_wt[habit == \"nonsmoker\"]) / sqrt(sum(sd_wt^2 / n)), 2). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-2-answer
+#| echo: true
+ncbirths |>
+  filter(!is.na(habit), !is.na(weight)) |>
+  summarize(
+    n = n(),
+    mean_wt = mean(weight),
+    sd_wt = sd(weight),
+    .by = habit
+  ) |>
+  summarize(
+    diff_means = round(mean_wt[habit == "smoker"] - mean_wt[habit == "nonsmoker"], 2),
+    se_diff = round(sqrt(sum(sd_wt^2 / n)), 3),
+    t_stat = round((mean_wt[habit == "smoker"] - mean_wt[habit == "nonsmoker"]) / sqrt(sum(sd_wt^2 / n)), 2)
+  )
+```
+
+###
+
+For two independent random samples, the sampling distribution of $\bar{x}_1 - \bar{x}_2$ is centered at $\mu_1 - \mu_2$, and its standard error adds both groups' squared errors under the square root: $SE_{\bar{x}_1 - \bar{x}_2} = \sqrt{s_1^2 / n_1 + s_2^2 / n_2}$. Newborns of smoking mothers averaged `diff_means` = -0.32 pounds relative to nonsmoking mothers with `se_diff` = 0.134 pounds, placing the observed difference `t_stat` = -2.36 standard errors below zero.
+
+### Exercise 3
+
+Verify that calculation with Welch's two-sample `t.test()`. Replace the code in that chunk so that it filters `ncbirths` to non-missing `habit` and `weight`, puts `"smoker"` first with `fct_relevel(habit, "smoker")`, runs `t.test(weight ~ habit, data = _)`, tidies the result with `tidy()`, and selects `estimate`, `estimate1`, `estimate2`, `statistic`, `df = parameter`, `p_value = p.value`, `conf_low = conf.low`, and `conf_high = conf.high` (rounding weights and `statistic` to 2 decimal places, `df` to 0, and `p_value` to 3). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it filters ncbirths to non-missing habit and weight, puts \"smoker\" first with fct_relevel(habit, \"smoker\"), runs t.test(weight ~ habit, data = _), tidies the result with tidy(), and selects estimate, estimate1, estimate2, statistic, df = parameter, p_value = p.value, conf_low = conf.low, and conf_high = conf.high (rounding weights and statistic to 2 decimal places, df to 0, and p_value to 3). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-3-answer
+#| echo: true
+ncbirths |>
+  filter(!is.na(habit), !is.na(weight)) |>
+  mutate(habit = fct_relevel(habit, "smoker")) |>
+  t.test(weight ~ habit, data = _) |>
+  tidy() |>
+  transmute(
+    estimate = round(estimate, 2),
+    estimate1 = round(estimate1, 2),
+    estimate2 = round(estimate2, 2),
+    statistic = round(statistic, 2),
+    df = round(parameter, 0),
+    p_value = round(p.value, 3),
+    conf_low = round(conf.low, 2),
+    conf_high = round(conf.high, 2)
+  )
+```
+
+###
+
+In two-sample t-procedures, software computes Welch degrees of freedom from both sample sizes and standard deviations, always landing between $\min(n_1 - 1, n_2 - 1)$ and $n_1 + n_2 - 2$. Here `df` = 171 (between 125 and 997) gives `p_value` = 0.019 and a 95% confidence interval from -0.58 to -0.05 pounds (`6.83` vs `7.14` lbs), providing convincing evidence of an association—though not proof of causation on its own because `ncbirths` is an observational sample.
+
+### Exercise 4
+
+Now check whether newborn weight also differs by maternal age classification in `mature` (`"mature mom"` versus `"younger mom"`). Replace the code in that chunk so that it summarizes `n = n()`, `mean_wt = round(mean(weight), 2)`, and `sd_wt = round(sd(weight), 2)` by `mature` in `ncbirths`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it summarizes n = n(), mean_wt = round(mean(weight), 2), and sd_wt = round(sd(weight), 2) by mature in ncbirths. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-4-answer
+#| echo: true
+ncbirths |>
+  filter(!is.na(mature), !is.na(weight)) |>
+  summarize(
+    n = n(),
+    mean_wt = round(mean(weight), 2),
+    sd_wt = round(sd(weight), 2),
+    .by = mature
+  )
+```
+
+###
+
+Both age groups satisfy the large-sample condition with 867 younger mothers and 133 mature mothers across all 1,000 births. Unlike maternal smoking, the two sample means are nearly identical at 7.13 pounds for mature mothers (`sd_wt` = 1.66) and 7.10 pounds for younger mothers (`sd_wt` = 1.49).
+
+### Exercise 5
+
+Put both `ncbirths` two-sample comparisons side by side in one table. Replace the code in that chunk so that it binds the tidied Welch `t.test()` for `"Smoker - Nonsmoker"` and `"Mature - Younger Mom"`, printing `comparison`, `estimate`, `conf_low`, `conf_high`, and `statistic` rounded to 2 decimal places, `df` rounded to 0, and `p_value` rounded to 3. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it binds the tidied Welch t.test() for \"Smoker - Nonsmoker\" and \"Mature - Younger Mom\", printing comparison, estimate, conf_low, conf_high, and statistic rounded to 2 decimal places, df rounded to 0, and p_value rounded to 3. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-5-answer
+#| echo: true
+bind_rows(
+  ncbirths |>
+    filter(!is.na(habit), !is.na(weight)) |>
+    mutate(group = fct_relevel(habit, "smoker")) |>
+    t.test(weight ~ group, data = _) |>
+    tidy() |>
+    mutate(comparison = "Smoker - Nonsmoker"),
+  ncbirths |>
+    filter(!is.na(mature), !is.na(weight)) |>
+    mutate(group = fct_relevel(mature, "mature mom")) |>
+    t.test(weight ~ group, data = _) |>
+    tidy() |>
+    mutate(comparison = "Mature - Younger Mom")
+) |>
+  transmute(
+    comparison,
+    estimate = round(estimate, 2),
+    conf_low = round(conf.low, 2),
+    conf_high = round(conf.high, 2),
+    statistic = round(statistic, 2),
+    df = round(parameter, 0),
+    p_value = round(p.value, 3)
+  )
+```
+
+###
+
+When a p-value exceeds $\alpha$, we fail to reject $H_0$—which does not prove $\mu_1 - \mu_2 = 0$, and leaves open the possibility of a *Type II error* if a tiny true difference went undetected. Whereas `"Smoker - Nonsmoker"` excludes zero (`-0.58` to `-0.05` lbs, `p_value` = 0.019), `"Mature - Younger Mom"` centers squarely on zero (`estimate` = 0.03 lbs, 95% interval `-0.27` to `0.33` lbs, `statistic` = 0.19, `p_value` = 0.853).
+
+### Exercise 6
+
+Now examine a small-sample randomized experiment in `stem_cell`, where 18 sheep that had suffered a heart attack were randomly assigned to receive embryonic stem cells (`"esc"`) or no treatment (`"ctrl"`). Add a new chunk below your `ncbirths` table that adds `change = after - before` to `stem_cell` and prints all 18 rows with `print(n = 18)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-6
+#| echo: false
+learnr2::question(
+  "Add a new chunk below your ncbirths table that adds change = after - before to stem_cell and prints all 18 rows with print(n = 18). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-6-answer
+#| echo: true
+stem_cell |>
+  mutate(change = after - before) |>
+  print(n = 18)
+```
+
+###
+
+Each sheep has paired `before` and `after` measurements of heart pumping capacity, so we first compute each sheep's change (`after - before`), and then compare the two independent randomized groups (`"esc"` versus `"ctrl"`). When data come from an experiment with two randomly assigned treatments, observations are independent between treatments and the 10% population condition does not need to be checked.
+
+### Exercise 7
+
+Check the small-sample normality condition on `stem_cell`. Replace the code in that chunk so that it computes `change = after - before` and summarizes `n = n()`, `mean_change = round(mean(change), 2)`, `sd_change = round(sd(change), 2)`, `min_change = round(min(change), 2)`, and `max_change = round(max(change), 2)` by `trmt`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it computes change = after - before and summarizes n = n(), mean_change = round(mean(change), 2), sd_change = round(sd(change), 2), min_change = round(min(change), 2), and max_change = round(max(change), 2) by trmt. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-7-answer
+#| echo: true
+stem_cell |>
+  mutate(change = after - before) |>
+  summarize(
+    n = n(),
+    mean_change = round(mean(change), 2),
+    sd_change = round(sd(change), 2),
+    min_change = round(min(change), 2),
+    max_change = round(max(change), 2),
+    .by = trmt
+  )
+```
+
+###
+
+When either sample size is below 30, we check that neither group shows strong skew or extreme outliers so that assuming nearly normal population distributions is reasonable. With $n = 9$ sheep per group, `ctrl` declined by an average of -4.33 percentage points (`min_change` = -8, `max_change` = 0.25, `sd_change` = 2.76) while `esc` gained 3.5 percentage points (`min_change` = -2.75, `max_change` = 14.2, `sd_change` = 5.17), with every sheep within roughly 2.1 standard deviations of its group mean.
+
+### Exercise 8
+
+Construct a 95% Welch two-sample t-interval for $\mu_{\text{esc}} - \mu_{\text{ctrl}}$. Replace the code in that chunk so that it computes `change = after - before`, puts `"esc"` first with `fct_relevel(trmt, "esc")`, runs a two-sided `t.test(change ~ trmt, data = _)`, tidies the result with `tidy()`, and prints `estimate`, `conf_low = conf.low`, and `conf_high = conf.high` rounded to 2 decimal places alongside `df = round(parameter, 1)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it computes change = after - before, puts \"esc\" first with fct_relevel(trmt, \"esc\"), runs a two-sided t.test(change ~ trmt, data = _), tidies the result with tidy(), and prints estimate, conf_low = conf.low, and conf_high = conf.high rounded to 2 decimal places alongside df = round(parameter, 1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-8-answer
+#| echo: true
+stem_cell |>
+  mutate(
+    change = after - before,
+    trmt = fct_relevel(trmt, "esc")
+  ) |>
+  t.test(change ~ trmt, data = _) |>
+  tidy() |>
+  transmute(
+    estimate = round(estimate, 2),
+    conf_low = round(conf.low, 2),
+    conf_high = round(conf.high, 1),
+    df = round(parameter, 1)
+  )
+```
+
+###
+
+A C% two-sample t-interval $(\bar{x}_1 - \bar{x}_2) \pm t^\star \sqrt{s_1^2 / n_1 + s_2^2 / n_2}$ estimates how much higher or lower one treatment's population mean is than the other's. On `df` = 12.2 Welch degrees of freedom, we are 95% confident that embryonic stem-cell transplantation improved sheep heart pumping capacity by between 3.58 and 12.1 percentage points more than control (`estimate` = 7.83).
+
+### Exercise 9
+
+Test the researchers' directional question—whether embryonic stem cells *increase* pumping capacity relative to control ($H_A: \mu_{\text{esc}} > \mu_{\text{ctrl}}$). Adjust that chunk so `t.test()` uses `alternative = "greater"`, and print `estimate` and `statistic` rounded to 2 decimal places, `df` rounded to 1, and `p_value = round(p.value, 5)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-9
+#| echo: false
+learnr2::question(
+  "Adjust that chunk so t.test() uses alternative = \"greater\", and print estimate and statistic rounded to 2 decimal places, df rounded to 1, and p_value = round(p.value, 5). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-9-answer
+#| echo: true
+stem_cell |>
+  mutate(
+    change = after - before,
+    trmt = fct_relevel(trmt, "esc")
+  ) |>
+  t.test(change ~ trmt, data = _, alternative = "greater") |>
+  tidy() |>
+  transmute(
+    estimate = round(estimate, 2),
+    statistic = round(statistic, 2),
+    df = round(parameter, 1),
+    p_value = round(p.value, 5)
+  )
+```
+
+###
+
+For an upper-tail alternative $H_A: \mu_1 > \mu_2$, the p-value is the area to the right of $T$ under the t-distribution with Welch degrees of freedom. With `statistic` = 4.01 on `df` = 12.2 and `p_value` = 0.00084, this randomized experiment provides strong causal evidence that embryonic stem-cell transplants improved post-infarction heart pumping function in sheep.
+
+### Exercise 10
+
+Add a new chunk at the bottom of `analysis.qmd` that stacks the `habit` (`"Maternal Smoking (n = 999)"`) and `mature` (`"Maternal Age Group (n = 1,000)"`) comparisons from `ncbirths` using `bind_rows()` and plots side-by-side box plots of `weight` by `group`, faceted with `facet_wrap(~ comparison, scales = "free_x")`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-10
+#| echo: false
+learnr2::question(
+  "Add a new chunk at the bottom of analysis.qmd that stacks the habit (\"Maternal Smoking (n = 999)\") and mature (\"Maternal Age Group (n = 1,000)\") comparisons from ncbirths using bind_rows() and plots side-by-side box plots of weight by group, faceted with facet_wrap(~ comparison, scales = \"free_x\"). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-10-answer
+#| echo: true
+#| fig-alt: "Faceted box plots of North Carolina newborn birth weights in pounds by Maternal Age Group (Mature Mom and Younger Mom) and Maternal Smoking (Nonsmoker and Smoker). Both panels show individual low-birth-weight outliers down to 1 pound, with Smoker shifted slightly lower than Nonsmoker and the two age groups nearly aligned."
+bind_rows(
+  ncbirths |>
+    filter(!is.na(habit), !is.na(weight)) |>
+    transmute(
+      comparison = "Maternal Smoking (n = 999)",
+      group = str_to_title(as.character(habit)),
+      weight
+    ),
+  ncbirths |>
+    filter(!is.na(mature), !is.na(weight)) |>
+    transmute(
+      comparison = "Maternal Age Group (n = 1,000)",
+      group = str_to_title(as.character(mature)),
+      weight
+    )
+) |>
+  ggplot(aes(x = group, y = weight)) +
+  geom_boxplot() +
+  facet_wrap(~ comparison, scales = "free_x")
+```
+
+###
+
+Box plots highlight medians, quartiles, and the long lower tail of premature low-birth-weight infants reaching 1.00 pound in every group. Because t-procedures compare *means* and standard errors rather than medians and quartiles, adding each group's sample mean and 95% t-interval makes the inferential contrast much clearer.
+
+### Exercise 11
+
+Improve the plot so it shows both the raw birth-weight distributions and each group's mean and 95% t-interval. Set the seed to 1 (`set.seed(1)`), put `"Maternal Smoking (n = 999)"` in the left panel with `fct_relevel()`, plot raw observations with `geom_jitter(width = 0.18, alpha = 0.18)`, overlay each group's mean and 95% t-interval (`qt(0.975, df = n() - 1) * sd(weight) / sqrt(n())`) in `"firebrick"` with `geom_pointrange()`, apply `theme_minimal()`, and add a Title Case title, a takeaway subtitle citing the 0.32-pound smoking gap (`6.83` vs `7.14` lbs), human-readable axis labels with units, and a source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-11
+#| echo: false
+learnr2::question(
+  "Improve the plot so it shows both the raw birth-weight distributions and each group's mean and 95% t-interval. Set the seed to 1 (set.seed(1)), put \"Maternal Smoking (n = 999)\" in the left panel with fct_relevel(), plot raw observations with geom_jitter(width = 0.18, alpha = 0.18), overlay each group's mean and 95% t-interval (qt(0.975, df = n() - 1) * sd(weight) / sqrt(n())) in \"firebrick\" with geom_pointrange(), apply theme_minimal(), and add a Title Case title, a takeaway subtitle citing the 0.32-pound smoking gap (6.83 vs 7.14 lbs), human-readable axis labels with units, and a source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-intervals-and-tests-for-independent-groups-11-answer
+#| echo: true
+#| fig-alt: "Two-panel jittered point and 95% confidence interval plot of North Carolina newborn birth weights in pounds comparing Maternal Smoking (Nonsmoker vs Smoker, n = 999) and Maternal Age Group (Mature Mom vs Younger Mom, n = 1,000). Red mean-and-interval bars show babies of smokers averaged 6.83 pounds versus 7.14 pounds for nonsmokers, while Mature Mom (7.13 lbs) and Younger Mom (7.10 lbs) overlap almost completely."
+set.seed(1)
+nc_comp <- bind_rows(
+  ncbirths |>
+    filter(!is.na(habit), !is.na(weight)) |>
+    transmute(
+      comparison = "Maternal Smoking (n = 999)",
+      group = str_to_title(as.character(habit)),
+      weight
+    ),
+  ncbirths |>
+    filter(!is.na(mature), !is.na(weight)) |>
+    transmute(
+      comparison = "Maternal Age Group (n = 1,000)",
+      group = str_to_title(as.character(mature)),
+      weight
+    )
+) |>
+  mutate(comparison = fct_relevel(comparison, "Maternal Smoking (n = 999)"))
+
+nc_comp |>
+  ggplot(aes(x = group, y = weight)) +
+  geom_jitter(width = 0.18, alpha = 0.18) +
+  geom_pointrange(
+    data = summarize(
+      nc_comp,
+      mean_wt = mean(weight),
+      half_ci = qt(0.975, df = n() - 1) * sd(weight) / sqrt(n()),
+      .by = c(comparison, group)
+    ),
+    aes(y = mean_wt, ymin = mean_wt - half_ci, ymax = mean_wt + half_ci),
+    color = "firebrick",
+    linewidth = 0.8
+  ) +
+  facet_wrap(~ comparison, scales = "free_x") +
+  theme_minimal() +
+  labs(
+    title = "Newborn Birth Weight by Maternal Smoking and Age in North Carolina",
+    subtitle = "Babies of smokers weighed 0.32 lbs less on average (6.83 vs. 7.14 lbs), while age groups did not differ",
+    x = "Maternal Group",
+    y = "Birth Weight (lbs)",
+    caption = "Source: North Carolina birth records (2004, n = 1,000), red bars show group means and 95% t-intervals"
+  )
+```
+
+###
+
+Layering group means and 95% t-intervals onto the raw data separates individual spread from uncertainty about the population mean. Even though individual newborns span from 1.00 to 11.75 pounds, large samples pin down the 0.32-pound lower mean among smokers (`6.83` vs `7.14` lbs, $p = 0.019$) while showing that the wider interval for the 133 mature mothers overlaps the 867 younger mothers' mean almost exactly (`7.13` vs `7.10` lbs, $p = 0.853$).
+
+## Summary
+
+This tutorial covered [Chapter 4: Inference for numerical data: means](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_inference_for_means) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You have learned to model the sampling distribution of a sample mean with the t-distribution, construct confidence intervals and hypothesis tests for single means and paired differences, and compare two independent group means using Welch two-sample t-procedures.
+
+For the preclinical sheep heart-attack trial analyzed in this tutorial, read Ménard et al. (2005), "[Transplantation of cardiac-committed mouse embryonic stem cells to infarcted sheep myocardium: a preclinical study](https://doi.org/10.1016/S0140-6736(05)67380-1)," in *The Lancet*. For the randomized resume experiment on gender bias in academic hiring discussed in the chapter, read Moss-Racusin et al. (2012), "[Science faculty's subtle gender biases favor male students](https://doi.org/10.1073/pnas.1211286109)," in *Proceedings of the National Academy of Sciences*.
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/inference-for-means/blob/main/analysis.qmd`.
+
+###
+
+Your document brings together paired t-inference on UCLA textbook markups with two-sample Welch t-tests on observational birth records and a randomized stem-cell experiment.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/inference-for-means/`.
+
+###
+
+Before choosing between a one-sample paired t-procedure and a two-sample Welch t-procedure, always check whether each observation in one group is paired with a specific observation in the other.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "inference-for-means")
+```

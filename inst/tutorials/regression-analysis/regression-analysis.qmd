@@ -1,0 +1,1068 @@
+---
+title: "Regression Analysis"
+subtitle: "Scatterplots, correlation, and residual curvature across US counties, and least-squares lines, R-squared, and high-leverage outliers."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 5
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(openintro)
+library(usdata)
+library(broom)
+library(scales)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 5: Regression Analysis](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_regression_analysis) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You will learn how to describe bivariate numerical associations with scatterplots and the correlation coefficient, how to fit and interpret least-squares regression lines, residuals, and $R^2$, and how nonlinear curvature and high-leverage outliers can mislead linear models.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `regression-analysis`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Regression Analysis"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named regression-analysis. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Regression Analysis\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Linear regression is a statistical technique for seeing trends between two numerical variables and making predictions. Every bivariate analysis begins by graphing paired observations to check whether a straight line fits the pattern.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[openintro](https://openintrostat.github.io/openintro/)**, **[usdata](https://openintrostat.github.io/usdata/)**, **[broom](https://broom.tidymodels.org/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, openintro, usdata, broom, and scales, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(openintro)
+library(usdata)
+library(broom)
+library(scales)
+```
+
+###
+
+**openintro** provides `simulated_scatter`, `possum`, `elmhurst`, and `loan50` from this chapter, while **usdata** provides `county_complete` with American Community Survey records for all 3,142 US counties. **broom** converts fitted `lm()` models into tidy data frames of coefficients, summaries, and residuals.
+
+## Scatterplots, correlation, and nonlinear pitfalls
+
+A *scatterplot* is a two-dimensional graph where each case is plotted as a point $(x, y)$, placing the suspected *explanatory variable* on the horizontal axis and the *response variable* on the vertical axis. We examine paired county variables in `county_complete` alongside simulated datasets from the chapter in `simulated_scatter`.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that converts `county_complete` to a tibble with `as_tibble()`, selects `state`, `name`, `median_household_income_2019`, `bachelors_2019`, `poverty_2017`, and `mean_work_travel_2017`, and passes the result to `glimpse()`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that converts county_complete to a tibble with as_tibble(), selects state, name, median_household_income_2019, bachelors_2019, poverty_2017, and mean_work_travel_2017, and passes the result to glimpse(). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-1-answer
+#| echo: true
+county_complete |>
+  as_tibble() |>
+  select(
+    state, name, median_household_income_2019, bachelors_2019,
+    poverty_2017, mean_work_travel_2017
+  ) |>
+  glimpse()
+```
+
+###
+
+Observations are *paired* when two numerical measurements correspond to the same case or individual. Across all 3,142 US counties in `county_complete`, each row pairs a county's household income in dollars with its college attainment percentage, poverty rate, and commute time in minutes.
+
+### Exercise 2
+
+Replace the code in that chunk so that it summarizes `county_complete` with the county count `n = n()`, mean household income `mean_income = round(mean(median_household_income_2019), 0)`, and mean bachelor's degree percentage `mean_bachelors = round(mean(bachelors_2019), 1)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it summarizes county_complete with the county count n = n(), mean household income mean_income = round(mean(median_household_income_2019), 0), and mean bachelor's degree percentage mean_bachelors = round(mean(bachelors_2019), 1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-2-answer
+#| echo: true
+county_complete |>
+  as_tibble() |>
+  summarize(
+    n = n(),
+    mean_income = round(mean(median_household_income_2019), 0),
+    mean_bachelors = round(mean(bachelors_2019), 1)
+  )
+```
+
+###
+
+Describing an association between two numerical variables requires paired observations of equal length rather than separate univariate averages. Across all 3,142 counties, median household income averages \$53,476 and adults age 25 and older with a bachelor's degree average 22%.
+
+### Exercise 3
+
+Start a new chunk that drops missing values on `poverty_2017` and `mean_work_travel_2017` in `county_complete` and summarizes `n = n()` along with three correlations rounded to 3 decimal places: `r_income_bachelors` between `median_household_income_2017` and `bachelors_2017`, `r_poverty_income` between `poverty_2017` and `median_household_income_2017`, and `r_bachelors_travel` between `bachelors_2017` and `mean_work_travel_2017`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-3
+#| echo: false
+learnr2::question(
+  "Start a new chunk that drops missing values on poverty_2017 and mean_work_travel_2017 in county_complete and summarizes n = n() along with three correlations rounded to 3 decimal places: r_income_bachelors between median_household_income_2017 and bachelors_2017, r_poverty_income between poverty_2017 and median_household_income_2017, and r_bachelors_travel between bachelors_2017 and mean_work_travel_2017. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-3-answer
+#| echo: true
+county_complete |>
+  as_tibble() |>
+  drop_na(poverty_2017, mean_work_travel_2017) |>
+  summarize(
+    n = n(),
+    r_income_bachelors = round(cor(median_household_income_2017, bachelors_2017), 3),
+    r_poverty_income = round(cor(poverty_2017, median_household_income_2017), 3),
+    r_bachelors_travel = round(cor(bachelors_2017, mean_work_travel_2017), 3)
+  )
+```
+
+###
+
+The *correlation coefficient* $r$, which always takes values between $-1$ and $1$, describes the *direction* and *strength* of the linear relationship between two numerical variables. Across 3,140 counties with complete 2017 survey records, correlation is positive for income and bachelor's degrees ($0.692$), negative for poverty and income ($-0.751$), and near zero for bachelor's degrees and commute time ($-0.051$).
+
+### Exercise 4
+
+Replace the code in that chunk so that it summarizes `county_complete` across all 3,142 counties with three correlations rounded to 3 decimal places: `r_dollars` between `median_household_income_2019` and `bachelors_2019`, `r_thousands` after dividing `median_household_income_2019` by `1000`, and `r_swapped` with `bachelors_2019` first and `median_household_income_2019` second. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it summarizes county_complete across all 3,142 counties with three correlations rounded to 3 decimal places: r_dollars between median_household_income_2019 and bachelors_2019, r_thousands after dividing median_household_income_2019 by 1000, and r_swapped with bachelors_2019 first and median_household_income_2019 second. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-4-answer
+#| echo: true
+county_complete |>
+  as_tibble() |>
+  summarize(
+    r_dollars = round(cor(median_household_income_2019, bachelors_2019), 3),
+    r_thousands = round(cor(median_household_income_2019 / 1000, bachelors_2019), 3),
+    r_swapped = round(cor(bachelors_2019, median_household_income_2019), 3)
+  )
+```
+
+###
+
+Because $r = \frac{1}{n - 1} \sum \left(\frac{x_i - \bar{x}}{s_x}\right)\left(\frac{y_i - \bar{y}}{s_y}\right)$ averages the products of paired Z-scores, correlation is unit-free and unchanged when $x$ and $y$ switch roles. Rescaling county income from dollars to thousands of dollars or swapping the two variables leaves $r$ identical at $0.708$.
+
+### Exercise 5
+
+Start a new chunk that filters `simulated_scatter` to `group %in% c(5, 11, 13, 17)` and summarizes group size `n` (`n()`) and correlation `r` (`round(cor(x, y), 3)`) by `group` using `.by = group`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-5
+#| echo: false
+learnr2::question(
+  "Start a new chunk that filters simulated_scatter to group %in% c(5, 11, 13, 17) and summarizes n = n() and r = round(cor(x, y), 3) by group using .by = group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-5-answer
+#| echo: true
+simulated_scatter |>
+  filter(group %in% c(5, 11, 13, 17)) |>
+  summarize(
+    n = n(),
+    r = round(cor(x, y), 3),
+    .by = group
+  )
+```
+
+###
+
+A value of $r = 0$ indicates that there is no *linear* association between two variables, even when a strong nonlinear relationship exists. Group 5 has $r = 0$ and Group 13 has $r = 0.077$, yet correlation alone cannot tell a random cloud apart from an exact curve.
+
+### Exercise 6
+
+Replace the summary in that chunk with a scatterplot of `y` against `x` for `group %in% c(5, 11, 13, 17)` in `simulated_scatter`, adding `geom_smooth(method = "lm", formula = y ~ x, se = FALSE)` and `facet_wrap(~ group, scales = "free")`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-6
+#| echo: false
+learnr2::question(
+  "Replace the summary in that chunk with a scatterplot of y against x for group %in% c(5, 11, 13, 17) in simulated_scatter, adding geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE) and facet_wrap(~ group, scales = \"free\"). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-6-answer
+#| echo: true
+#| fig-alt: "Faceted scatterplot of four groups from simulated_scatter with fitted straight lines. Group 5 traces a symmetric projectile arch peaking at x = 45 with a flat horizontal line, Group 11 follows a tight upward line, Group 13 is a shapeless cloud, and Group 17 curves up then sharply down."
+simulated_scatter |>
+  filter(group %in% c(5, 11, 13, 17)) |>
+  ggplot(aes(x = x, y = y)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  facet_wrap(~ group, scales = "free")
+```
+
+###
+
+Nonlinear trends, even when strong, produce correlation coefficients that miss the true *form* of the relationship because rising and falling halves cancel out. Group 5 records the horizontal distance of a projectile launched at angles from $0^\circ$ to $90^\circ$, peaking at $45^\circ$ while its fitted straight line sits completely flat at $r = 0$.
+
+### Exercise 7
+
+Start a new chunk that fits `lm(median_household_income_2017 ~ poverty_2017, data = county_complete)`, pipes the model to `augment()`, groups `poverty_2017` into `poverty_bin = cut(poverty_2017, breaks = c(0, 10, 20, 30, 60))`, summarizes `n = n()`, `mean_resid = round(mean(.resid), 0)`, and `prop_positive = round(mean(.resid > 0), 3)` by `poverty_bin`, and sorts by `poverty_bin`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-7
+#| echo: false
+learnr2::question(
+  "Start a new chunk that fits lm(median_household_income_2017 ~ poverty_2017, data = county_complete), pipes the model to augment(), groups poverty_2017 into poverty_bin = cut(poverty_2017, breaks = c(0, 10, 20, 30, 60)), summarizes n = n(), mean_resid = round(mean(.resid), 0), and prop_positive = round(mean(.resid > 0), 3) by poverty_bin, and sorts by poverty_bin. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-7-answer
+#| echo: true
+lm(median_household_income_2017 ~ poverty_2017, data = county_complete) |>
+  augment() |>
+  mutate(poverty_bin = cut(poverty_2017, breaks = c(0, 10, 20, 30, 60))) |>
+  summarize(
+    n = n(),
+    mean_resid = round(mean(.resid), 0),
+    prop_positive = round(mean(.resid > 0), 3),
+    .by = poverty_bin
+  ) |>
+  arrange(poverty_bin)
+```
+
+###
+
+A *residual* is the difference between the observed response and the predicted response, $y - \hat{y}$, and systematic curvature in the residuals shows that a linear model is inappropriate. Despite a correlation of $-0.751$, the straight line underpredicts income in $96.3\%$ of high-poverty counties above $30\%$ poverty (`mean_resid` of \$9,088) and overpredicts middle-poverty counties (`mean_resid` of -\$1,707).
+
+### Exercise 8
+
+Replace the code in that chunk so that it fits `lm(bachelors_2019 ~ median_household_income_2019, data = county_complete)`, pipes to `augment()`, creates `income_bin = cut(median_household_income_2019, breaks = c(0, 45000, 55000, 70000, 200000), dig.lab = 10)`, summarizes `n = n()`, `mean_resid = round(mean(.resid), 2)`, and `prop_positive = round(mean(.resid > 0), 3)` by `income_bin`, and sorts by `income_bin`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it fits lm(bachelors_2019 ~ median_household_income_2019, data = county_complete), pipes to augment(), creates income_bin = cut(median_household_income_2019, breaks = c(0, 45000, 55000, 70000, 200000), dig.lab = 10), summarizes n = n(), mean_resid = round(mean(.resid), 2), and prop_positive = round(mean(.resid > 0), 3) by income_bin, and sorts by income_bin. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-8-answer
+#| echo: true
+lm(bachelors_2019 ~ median_household_income_2019, data = county_complete) |>
+  augment() |>
+  mutate(
+    income_bin = cut(
+      median_household_income_2019,
+      breaks = c(0, 45000, 55000, 70000, 200000),
+      dig.lab = 10
+    )
+  ) |>
+  summarize(
+    n = n(),
+    mean_resid = round(mean(.resid), 2),
+    prop_positive = round(mean(.resid > 0), 3),
+    .by = income_bin
+  ) |>
+  arrange(income_bin)
+```
+
+###
+
+Apparent randomness around zero in the residuals confirms a linear form in the association between two variables. Across all four income brackets, mean residuals stay within $0.67$ percentage points of zero ($0.44$, $-0.34$, $-0.25$, and $0.67$), supporting a linear trend between household income and college attainment.
+
+### Exercise 9
+
+Start a new chunk that augments `lm(bachelors_2019 ~ median_household_income_2019, data = county_complete)` with `data = as_tibble(county_complete)`, filters to counties with `median_household_income_2019 < 45000`, selects `state`, `name`, `median_household_income_2019`, `bachelors_2019`, `.fitted`, and `.resid`, rounds `.fitted` and `.resid` to 1 decimal place, and keeps the top 5 rows by `.resid` with `slice_max(.resid, n = 5)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-9
+#| echo: false
+learnr2::question(
+  "Start a new chunk that augments lm(bachelors_2019 ~ median_household_income_2019, data = county_complete) with data = as_tibble(county_complete), filters to counties with median_household_income_2019 < 45000, selects state, name, median_household_income_2019, bachelors_2019, .fitted, and .resid, rounds .fitted and .resid to 1 decimal place, and keeps the top 5 rows by .resid with slice_max(.resid, n = 5). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-9-answer
+#| echo: true
+lm(bachelors_2019 ~ median_household_income_2019, data = county_complete) |>
+  augment(data = as_tibble(county_complete)) |>
+  filter(median_household_income_2019 < 45000) |>
+  select(state, name, median_household_income_2019, bachelors_2019, .fitted, .resid) |>
+  mutate(across(c(.fitted, .resid), ~ round(.x, 1))) |>
+  slice_max(.resid, n = 5)
+```
+
+###
+
+Unusual features in a scatterplot point to real-world context rather than random noise. All five low-income counties with the largest positive residuals host major universities, including Oktibbeha County, Mississippi (Mississippi State University), where $42.6\%$ of adults hold a bachelor's degree versus $15.8\%$ predicted from its \$40,453 median income (residual $+26.8$ percentage points).
+
+### Exercise 10
+
+Replace the code in that chunk with a scatterplot of `bachelors_2019` on the y-axis against `median_household_income_2019` on the x-axis for `county_complete`, using `geom_point(alpha = 0.25)` and `geom_smooth(method = "lm", formula = y ~ x, se = FALSE)`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of bachelors_2019 on the y-axis against median_household_income_2019 on the x-axis for county_complete, using geom_point(alpha = 0.25) and geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of bachelor's degree percentage against median household income for 3,142 US counties with an upward-sloping linear trend line. Bachelor's degree attainment rises steadily from roughly 10% below $35,000 to over 55% above $110,000."
+county_complete |>
+  as_tibble() |>
+  ggplot(aes(x = median_household_income_2019, y = bachelors_2019)) +
+  geom_point(alpha = 0.25) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE)
+```
+
+###
+
+Even when a linear trend is strong, correlation does not imply causation. Households with higher incomes are better able to afford college, and college graduates also tend to earn higher incomes, so this observational survey cannot isolate one causal direction.
+
+### Exercise 11
+
+Improve the scatterplot. Plot `bachelors_2019 / 100` on the y-axis formatted with `label_percent()`, format the x-axis with `label_dollar()`, highlight Oktibbeha County, Mississippi in `"firebrick"` with a text label, apply `theme_minimal()`, and add a title, axis labels, a subtitle stating the finding and correlation, and a source caption with `n = 3,142` counties. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-11
+#| echo: false
+learnr2::question(
+  "Improve the scatterplot. Plot bachelors_2019 / 100 on the y-axis formatted with label_percent(), format the x-axis with label_dollar(), highlight Oktibbeha County, Mississippi in \"firebrick\" with a text label, apply theme_minimal(), and add a title, axis labels, a subtitle stating the finding and correlation, and a source caption with n = 3,142 counties. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of adults age 25 and older with a bachelor's degree in percent against median household income in dollars across 3,142 US counties, with a straight trend line and Oktibbeha County, Mississippi highlighted in red at $40,453 and 42.6%. Counties with higher median household incomes tend to have more college graduates, with correlation r = 0.708."
+county_complete |>
+  as_tibble() |>
+  ggplot(aes(x = median_household_income_2019, y = bachelors_2019 / 100)) +
+  geom_point(alpha = 0.25) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  geom_point(
+    data = filter(
+      as_tibble(county_complete),
+      state == "Mississippi", name == "Oktibbeha County"
+    ),
+    color = "firebrick",
+    size = 3
+  ) +
+  annotate(
+    "text",
+    x = 43000,
+    y = 0.46,
+    label = "Oktibbeha County, MS",
+    color = "firebrick",
+    hjust = 0,
+    size = 3.5
+  ) +
+  scale_x_continuous(labels = label_dollar()) +
+  scale_y_continuous(labels = label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Bachelor's Degree Attainment and Household Income in US Counties",
+    subtitle = "Counties with higher median household incomes tend to have more college graduates (r = 0.708)",
+    x = "Median Household Income",
+    y = "Adults Age 25+ with a Bachelor's Degree",
+    caption = "Source: US Census Bureau ACS, 2015-2019 (n = 3,142 counties)"
+  )
+```
+
+###
+
+A complete scatterplot pairs overall form, direction, and strength ($r = 0.708$) with notable departures from the cloud. Oktibbeha County stands $26.8$ percentage points above the linear trend because university graduates and faculty live alongside a large student population with modest household incomes.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Explore county correlations and nonlinear residuals
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: scatterplots-correlation-and-nonlinear-pitfalls-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Explore county correlations and nonlinear residuals In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+8d4a2e1 (HEAD -> main, origin/main) Explore county correlations and nonlinear residuals
+9be04d2 Initial commit
+```
+
+###
+
+Graphing paired data and checking residuals guards against nonlinear curves that correlation misses. Once a linear trend is confirmed, we need an objective rule to find the best-fitting line, measure how much variation it explains, and test how outliers pull on its slope.
+
+## Least-squares lines, R-squared, and high-leverage outliers
+
+Fitting lines by eye depends on individual preference, whereas *least-squares regression* chooses the unique line $\hat{y} = a + bx$ that minimizes the sum of squared residuals, $(y_1 - \hat{y}_1)^2 + \dots + (y_n - \hat{y}_n)^2$. We compute least-squares lines, residual standard deviations, and $R^2$ on Australian brushtail possums in `possum` and college financial aid in `elmhurst`, then test outlier leverage in `simulated_scatter` and `loan50`.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that summarizes `possum` using `total_l` (total length in cm) as $x$ and `head_l` (head length in mm) as $y$: compute `n` (`n()`), correlation `r` (`round(cor(total_l, head_l), 3)`), `mean_x = round(mean(total_l), 2)`, `sd_x = round(sd(total_l), 2)`, `mean_y = round(mean(head_l), 2)`, `sd_y = round(sd(head_l), 2)`, slope `b1 = round(cor(total_l, head_l) * sd(head_l) / sd(total_l), 3)`, and intercept `b0 = round(mean(head_l) - (cor(total_l, head_l) * sd(head_l) / sd(total_l)) * mean(total_l), 2)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that summarizes possum using total_l (total length in cm) as x and head_l (head length in mm) as y: compute n = n(), r = round(cor(total_l, head_l), 3), mean_x = round(mean(total_l), 2), sd_x = round(sd(total_l), 2), mean_y = round(mean(head_l), 2), sd_y = round(sd(head_l), 2), slope b1 = round(cor(total_l, head_l) * sd(head_l) / sd(total_l), 3), and intercept b0 = round(mean(head_l) - (cor(total_l, head_l) * sd(head_l) / sd(total_l)) * mean(total_l), 2). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-1-answer
+#| echo: true
+possum |>
+  summarize(
+    n = n(),
+    r = round(cor(total_l, head_l), 3),
+    mean_x = round(mean(total_l), 2),
+    sd_x = round(sd(total_l), 2),
+    mean_y = round(mean(head_l), 2),
+    sd_y = round(sd(head_l), 2),
+    b1 = round(cor(total_l, head_l) * sd(head_l) / sd(total_l), 3),
+    b0 = round(mean(head_l) - (cor(total_l, head_l) * sd(head_l) / sd(total_l)) * mean(total_l), 2)
+  )
+```
+
+###
+
+The *least-squares regression line* has slope $b = r \frac{s_y}{s_x}$ and always passes through the point of averages $(\bar{x}, \bar{y})$, giving $a = \bar{y} - b\bar{x}$. Across all 104 brushtail possums ($r = 0.691$), the fitted equation $\widehat{\text{Head Length}} = 42.7 + 0.573 \cdot \text{Total Length}$ predicts $0.573$ mm more head length per additional centimeter of body length around the average possum ($87.1$ cm, $92.6$ mm).
+
+### Exercise 2
+
+Replace the code in that chunk so that it fits `lm(head_l ~ total_l, data = possum)`, pipes to `augment()`, slices rows `c(42, 48, 3)` (the three possums highlighted in the chapter), selects `total_l`, `head_l`, `.fitted`, and `.resid`, and rounds `.fitted` and `.resid` to 2 decimal places. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it fits lm(head_l ~ total_l, data = possum), pipes to augment(), slices rows c(42, 48, 3) (the three possums highlighted in the chapter), selects total_l, head_l, .fitted, and .resid, and rounds .fitted and .resid to 2 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-2-answer
+#| echo: true
+lm(head_l ~ total_l, data = possum) |>
+  augment() |>
+  slice(c(42, 48, 3)) |>
+  select(total_l, head_l, .fitted, .resid) |>
+  mutate(across(c(.fitted, .resid), ~ round(.x, 2)))
+```
+
+###
+
+A positive residual means the model underpredicts the observed response, whereas a negative residual means the model overpredicts it. The least-squares line underpredicts the $85$ cm possum's $98.6$ mm head by $7.19$ mm (predicted $91.4$ mm) and overpredicts the $95.5$ cm possum's $94$ mm head by $3.42$ mm (predicted $97.4$ mm).
+
+### Exercise 3
+
+Start a new chunk that fits `lm(gift_aid ~ family_income, data = elmhurst)` for the 50 freshmen at Elmhurst College (where both variables are in thousands of dollars), pipes to `tidy()`, and rounds all numeric columns to 4 decimal places. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-3
+#| echo: false
+learnr2::question(
+  "Start a new chunk that fits lm(gift_aid ~ family_income, data = elmhurst) for the 50 freshmen at Elmhurst College (where both variables are in thousands of dollars), pipes to tidy(), and rounds all numeric columns to 4 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-3-answer
+#| echo: true
+lm(gift_aid ~ family_income, data = elmhurst) |>
+  tidy() |>
+  mutate(across(where(is.numeric), ~ round(.x, 4)))
+```
+
+###
+
+The slope $b$ describes the predicted change in $y$ for a one-unit increase in $x$, while the $y$-intercept $a$ describes the predicted response when $x = 0$. Because some Elmhurst freshmen have \$0 family income, the intercept of $24.3$ thousand dollars (\$24,300) is meaningful in context, and each additional \$1,000 of family income predicts $0.0431$ thousand dollars (\$43.10) less gift aid.
+
+### Exercise 4
+
+Replace the code in that chunk so that it fits `lm(gift_aid ~ family_income, data = elmhurst)`, passes `newdata = tibble(family_income = c(100, 1000))` to `augment()` to compare predictions at \$100,000 and \$1,000,000 of family income, and rounds `.fitted` to 2 decimal places. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it fits lm(gift_aid ~ family_income, data = elmhurst), passes newdata = tibble(family_income = c(100, 1000)) to augment() to compare predictions at $100,000 and $1,000,000 of family income, and rounds .fitted to 2 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-4-answer
+#| echo: true
+lm(gift_aid ~ family_income, data = elmhurst) |>
+  augment(newdata = tibble(family_income = c(100, 1000))) |>
+  mutate(.fitted = round(.fitted, 2))
+```
+
+###
+
+*Interpolation* predicts within the observed interval of $x$-values (\$0 to \$272,000 in `elmhurst`), whereas *extrapolation* projects the line beyond the data where linear trends fail. Interpolating at \$100,000 (`family_income = 100`) gives a sensible \$20,000 (`20`) prediction, while extrapolating to \$1,000,000 (`family_income = 1000`) predicts `-18.8` thousand dollars (-\$18,800), as if the college charged wealthy students an extra fee above tuition.
+
+### Exercise 5
+
+Start a new chunk that combines `glance(lm(head_l ~ total_l, data = possum))` and `glance(lm(gift_aid ~ family_income, data = elmhurst))` with `bind_rows(..., .id = "dataset")`, selects `dataset`, `r.squared`, `sigma`, `df.residual`, and `nobs`, and rounds `r.squared` to 3 decimal places and `sigma` to 2 decimal places. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-5
+#| echo: false
+learnr2::question(
+  "Start a new chunk that combines glance(lm(head_l ~ total_l, data = possum)) and glance(lm(gift_aid ~ family_income, data = elmhurst)) with bind_rows(..., .id = \"dataset\"), selects dataset, r.squared, sigma, df.residual, and nobs, and rounds r.squared to 3 decimal places and sigma to 2 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-5-answer
+#| echo: true
+bind_rows(
+  possum = glance(lm(head_l ~ total_l, data = possum)),
+  elmhurst = glance(lm(gift_aid ~ family_income, data = elmhurst)),
+  .id = "dataset"
+) |>
+  select(dataset, r.squared, sigma, df.residual, nobs) |>
+  mutate(
+    r.squared = round(r.squared, 3),
+    sigma = round(sigma, 2)
+  )
+```
+
+###
+
+The *standard deviation of the residuals*, $s = \sqrt{\frac{\sum (y_i - \hat{y}_i)^2}{n - 2}}$ (`sigma`), measures the typical prediction error, while the *coefficient of determination*, $R^2$ (`r.squared`), gives the proportion of variation in $y$ explained by the model. Total length explains $47.8\%$ of head-length variance in `possum` with typical error $2.6$ mm, whereas family income explains $24.9\%$ of gift-aid variance in `elmhurst` with typical error $4.78$ thousand dollars (\$4,780).
+
+### Exercise 6
+
+Start a new chunk that filters `simulated_scatter` to `group %in% c(24, 28)` (two outlier examples from the chapter), nests by `group`, augments `lm(y ~ x, data = .x)` inside each group, unnests, ranks `abs(.resid)` and `.hat` in descending order within each `group`, and keeps the rows with rank `1` on either metric (`abs_res_rank == 1 | lev_rank == 1`), rounding `x`, `y`, `.fitted`, `.resid`, and `.hat` to 3 decimal places. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-6
+#| echo: false
+learnr2::question(
+  "Start a new chunk that filters simulated_scatter to group %in% c(24, 28) (two outlier examples from the chapter), nests by group, augments lm(y ~ x, data = .x) inside each group, unnests, ranks abs(.resid) and .hat in descending order within each group, and keeps the rows with rank 1 on either metric (abs_res_rank == 1 | lev_rank == 1), rounding x, y, .fitted, .resid, and .hat to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-6-answer
+#| echo: true
+simulated_scatter |>
+  filter(group %in% c(24, 28)) |>
+  nest(data = -group) |>
+  mutate(diag = map(data, ~ augment(lm(y ~ x, data = .x)))) |>
+  select(-data) |>
+  unnest(diag) |>
+  mutate(
+    abs_res_rank = min_rank(desc(abs(.resid))),
+    lev_rank = min_rank(desc(.hat)),
+    .by = group
+  ) |>
+  filter(abs_res_rank == 1 | lev_rank == 1) |>
+  select(group, x, y, .fitted, .resid, .hat, abs_res_rank, lev_rank) |>
+  mutate(across(c(x, y, .fitted, .resid, .hat), ~ round(.x, 3))) |>
+  arrange(group, lev_rank)
+```
+
+###
+
+Points that fall horizontally far from the center of the cloud have *high leverage* (`.hat`) because they pull hard on the slope of the line. In Group 24, the extreme outlier at $(0.3, -4)$ sits near the middle of $x$ (`lev_rank` 26, `.hat` $0.034$) and leaves a huge residual of $-7.58$, whereas in Group 28 the isolated point at $(5.78, 12)$ has massive leverage (`.hat` $0.845$) and pulls the line so close to itself that its residual ($1.36$) ranks only 13th in size.
+
+### Exercise 7
+
+Replace the code in that chunk with a four-row comparison table fitting `lm(y ~ x)` on Group 24 with all points, Group 24 dropping `y <= -2`, Group 28 with all points, and Group 28 dropping `x >= 3`, reporting `model`, `nobs`, `slope` (rounded to 2 decimal places), `sigma` (rounded to 2 decimal places), and `r.squared` (rounded to 3 decimal places). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a four-row comparison table fitting lm(y ~ x) on Group 24 with all points, Group 24 dropping y <= -2, Group 28 with all points, and Group 28 dropping x >= 3, reporting model, nobs, slope (rounded to 2 decimal places), sigma (rounded to 2 decimal places), and r.squared (rounded to 3 decimal places). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-7-answer
+#| echo: true
+tibble(
+  model = c(
+    "Group 24: all points", "Group 24: drop y = -4",
+    "Group 28: all points", "Group 28: drop x = 5.78"
+  ),
+  data = list(
+    filter(simulated_scatter, group == 24),
+    filter(simulated_scatter, group == 24, y > -2),
+    filter(simulated_scatter, group == 28),
+    filter(simulated_scatter, group == 28, x < 3)
+  )
+) |>
+  mutate(
+    fit = map(data, ~ lm(y ~ x, data = .x)),
+    slope = round(map_dbl(fit, ~ coef(.x)[2]), 2),
+    stats = map(fit, glance)
+  ) |>
+  unnest(stats) |>
+  select(model, nobs, slope, sigma, r.squared) |>
+  mutate(
+    sigma = round(sigma, 2),
+    r.squared = round(r.squared, 3)
+  )
+```
+
+###
+
+A high-leverage observation that actually shifts the slope of the least-squares line is called an *influential point*. Dropping Group 24's central outlier barely changes the slope ($11.9$ to $11.4$) while cutting $s$ from $1.43$ to $0.92$, whereas dropping Group 28's single influential point at $x = 5.78$ collapses the slope from $2.01$ to $0.61$ and drops $R^2$ from $0.628$ to $0.028$.
+
+### Exercise 8
+
+Start a new chunk that fits `lm(total_credit_limit ~ annual_income, data = loan50)`, pipes to `augment()`, sorts by descending Cook's distance `.cooksd`, selects `annual_income`, `total_credit_limit`, `.fitted`, `.resid`, `.hat`, and `.cooksd`, keeps the top 5 rows with `slice_head(n = 5)`, and rounds `.fitted` and `.resid` to whole dollars and `.hat` and `.cooksd` to 3 decimal places. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-8
+#| echo: false
+learnr2::question(
+  "Start a new chunk that fits lm(total_credit_limit ~ annual_income, data = loan50), pipes to augment(), sorts by descending Cook's distance .cooksd, selects annual_income, total_credit_limit, .fitted, .resid, .hat, and .cooksd, keeps the top 5 rows with slice_head(n = 5), and rounds .fitted and .resid to whole dollars and .hat and .cooksd to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-8-answer
+#| echo: true
+lm(total_credit_limit ~ annual_income, data = loan50) |>
+  augment() |>
+  arrange(desc(.cooksd)) |>
+  select(annual_income, total_credit_limit, .fitted, .resid, .hat, .cooksd) |>
+  slice_head(n = 5) |>
+  mutate(
+    across(c(.fitted, .resid), ~ round(.x, 0)),
+    across(c(.hat, .cooksd), ~ round(.x, 3))
+  )
+```
+
+###
+
+Cook's distance (`.cooksd`) combines residual size and horizontal leverage to measure each point's overall pull on the regression line. In `loan50`, the borrower earning \$325,000 with a \$793,009 credit limit has a smaller residual (\$107,581) than four other borrowers in the table, yet exerts the strongest influence (`.cooksd` $0.359$) because of extreme leverage (`.hat` $0.371$).
+
+### Exercise 9
+
+Replace the code in that chunk with a two-row sensitivity table comparing `lm(total_credit_limit ~ annual_income)` on all 50 loans against the 49 loans with `annual_income < 300000`, reporting `sample`, `nobs`, `slope` (rounded to 2 decimal places), `sigma` (rounded to 0 decimal places), and `r.squared` (rounded to 3 decimal places). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a two-row sensitivity table comparing lm(total_credit_limit ~ annual_income) on all 50 loans against the 49 loans with annual_income < 300000, reporting sample, nobs, slope (rounded to 2 decimal places), sigma (rounded to 0 decimal places), and r.squared (rounded to 3 decimal places). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-9-answer
+#| echo: true
+tibble(
+  sample = c("All 50 loans", "Without $325,000 borrower"),
+  data = list(loan50, filter(loan50, annual_income < 300000))
+) |>
+  mutate(
+    fit = map(data, ~ lm(total_credit_limit ~ annual_income, data = .x)),
+    slope = round(map_dbl(fit, ~ coef(.x)[2]), 2),
+    stats = map(fit, glance)
+  ) |>
+  unnest(stats) |>
+  select(sample, nobs, slope, sigma, r.squared) |>
+  mutate(
+    sigma = round(sigma, 0),
+    r.squared = round(r.squared, 3)
+  )
+```
+
+###
+
+Outliers should not be removed or ignored in a final model without a substantive reason, because ignoring genuine high-income borrowers hides the most exceptional cases. Running a sensitivity check shows how much depends on one case: without the \$325,000 borrower, the slope drops from \$2 (`2`) to \$1.75 (`1.75`) of credit limit per dollar of income and $R^2$ falls from $0.471$ to $0.309$.
+
+### Exercise 10
+
+Start a new chunk that plots `total_credit_limit` against `annual_income` in `loan50` using `geom_point()` and `geom_smooth(method = "lm", formula = y ~ x, se = FALSE)`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-10
+#| echo: false
+learnr2::question(
+  "Start a new chunk that plots total_credit_limit against annual_income in loan50 using geom_point() and geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of total credit limit against annual income for 50 Lending Club borrowers with an upward-sloping least-squares regression line. Most borrowers cluster below $150,000 in annual income, while two high-income borrowers at $254,000 and $325,000 extend far to the right."
+loan50 |>
+  ggplot(aes(x = annual_income, y = total_credit_limit)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE)
+```
+
+###
+
+Most borrowers in `loan50` earn under \$150,000, leaving the two borrowers at \$254,000 and \$325,000 isolated on the right with high horizontal leverage. Overlaying the sensitivity line makes that leverage visible at a glance.
+
+### Exercise 11
+
+Improve the scatterplot. Augment `lm(total_credit_limit ~ annual_income, data = loan50)` to color points by whether `.hat > 0.15` (`"High Leverage"` vs `"Typical Leverage"`), overlay the full-sample least-squares line (solid) and the sensitivity line for `annual_income < 300000` (dashed), format both axes with `label_dollar()`, apply `theme_minimal()`, and add a title, axis and legend labels, a takeaway subtitle, and a source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-11
+#| echo: false
+learnr2::question(
+  "Improve the scatterplot. Augment lm(total_credit_limit ~ annual_income, data = loan50) to color points by whether .hat > 0.15 (\"High Leverage\" vs \"Typical Leverage\"), overlay the full-sample least-squares line (solid) and the sensitivity line for annual_income < 300000 (dashed), format both axes with label_dollar(), apply theme_minimal(), and add a title, axis and legend labels, a takeaway subtitle, and a source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-lines-r-squared-and-high-leverage-outliers-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of total credit limit against annual income in dollars for 50 Lending Club loans, coloring two high-leverage borrowers above $250,000 separately from 48 typical-leverage borrowers and comparing the full-sample solid regression line against a dashed line omitting the $325,000 borrower. The single $325,000 borrower lifts the slope from $1.75 to $2.00 per dollar of income."
+lm(total_credit_limit ~ annual_income, data = loan50) |>
+  augment() |>
+  mutate(
+    leverage_group = if_else(.hat > 0.15, "High Leverage", "Typical Leverage")
+  ) |>
+  ggplot(aes(x = annual_income, y = total_credit_limit)) +
+  geom_point(aes(color = leverage_group), size = 2.5, alpha = 0.85) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "steelblue4") +
+  geom_smooth(
+    data = filter(loan50, annual_income < 300000),
+    method = "lm",
+    formula = y ~ x,
+    se = FALSE,
+    linetype = "dashed",
+    color = "gray40"
+  ) +
+  scale_x_continuous(labels = label_dollar()) +
+  scale_y_continuous(labels = label_dollar()) +
+  theme_minimal() +
+  labs(
+    title = "Total Credit Limit and Annual Income in Lending Club Loans",
+    subtitle = "One $325,000 high-leverage borrower lifts the least-squares slope from $1.75 (dashed) to $2.00 (solid)",
+    x = "Annual Income",
+    y = "Total Credit Limit",
+    color = "Borrower Leverage",
+    caption = "Source: Lending Club, Q1 2018 (n = 50 loans)"
+  )
+```
+
+###
+
+Least-squares regression summarizes linear trends concisely through $a$, $b$, $s$, and $R^2$, provided scatterplots and residual diagnostics confirm that the relationship is linear and show how strongly high-leverage observations pull on the fitted line. Reporting both the full-data fit ($R^2 = 0.471$) and its leverage sensitivity ($R^2 = 0.309$ without the top earner) keeps exceptional cases in view without hiding their influence.
+
+## Summary
+
+This tutorial covered [Chapter 5: Regression Analysis](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_regression_analysis) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You have learned how to describe bivariate numerical associations with scatterplots and the correlation coefficient, how to fit and interpret least-squares regression lines, residuals, and $R^2$, and how nonlinear curvature and high-leverage outliers can mislead linear models.
+
+For why summary regression statistics never replace graphing the data, read F. J. Anscombe's classic paper "[Graphs in Statistical Analysis](https://doi.org/10.1080/00031305.1973.10478966)" in *The American Statistician*. For background on the county demographic data analyzed in the first half of this tutorial, visit the US Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/about.html) documentation.
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/regression-analysis/blob/main/analysis.qmd`.
+
+###
+
+Your document pairs a 3,142-county observational analysis of education and income with least-squares diagnostics that separate vertical outliers from high-leverage influential points.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/regression-analysis/`.
+
+###
+
+Always plot paired data and inspect residuals and leverage before trusting a correlation coefficient, a regression slope, or an $R^2$ value.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "regression-analysis")
+```
