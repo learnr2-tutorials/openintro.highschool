@@ -61,6 +61,10 @@ book's license and are not included.
 3. `inference-for-proportions` — Chapter 3: Inference for Categorical Data: Proportions (`ebola_survey` / `fish_oil_18`, `jury` / `ask`)
 4. `inference-for-means` — Chapter 4: Inference for Numerical Data: Means (`run17` / `ucla_textbooks_f18`, `ncbirths` / `stem_cell`)
 5. `regression-analysis` — Chapter 5: Regression Analysis (`county_complete` / `possum`, `elmhurst` / `loan50`)
+- **Voice questions:** every tutorial has three (`allow_audio = TRUE, allow_text =
+  FALSE, max_seconds = 45`), usually one after each topic's finished plot and one on a
+  recent knowledge drop. The Introduction tells students to open the tutorial in
+  Chrome or Edge.
 
 ## Departures from the guide
 

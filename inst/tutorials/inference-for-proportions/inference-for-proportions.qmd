@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 3: Inference for categorical data: proportions](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_inference_for_props) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You will learn to construct confidence intervals and Z-tests for one and two proportions, and to run chi-square tests of goodness of fit, homogeneity, and independence on one-way and two-way tables.
+This tutorial covers [Chapter 3: Inference for categorical data: proportions](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_inference_for_props) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You will learn to build confidence intervals and Z-tests for one and two proportions, and to run chi-square tests on one-way and two-way tables. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -97,11 +97,11 @@ library(scales)
 
 ###
 
-**openintro** holds all six datasets in this tutorial, spanning public-opinion polls, clinical trials, county juries, web search experiments, and face-to-face negotiations. **scales** formats proportions and percentage-point differences cleanly on plot axes.
+**openintro** holds all six datasets in this tutorial, from public-opinion polls to clinical trials and a negotiation experiment. **scales** formats proportions cleanly on plot axes.
 
 ## One-proportion and two-proportion Z-intervals and tests
 
-In October 2014, days after a New York City doctor returned from Guinea and tested positive for Ebola, a poll asked 1,042 New York City adults whether they favored a mandatory 21-day quarantine for anyone exposed to an Ebola patient. This section builds one-sample and two-sample Z-intervals and Z-tests on that poll, a 90-patient CPR blood-thinner trial, and the 25,871-person VITAL fish-oil experiment.
+In October 2014, a poll asked 1,042 New York City adults whether they favored a mandatory 21-day quarantine for anyone exposed to an Ebola patient. This section builds Z-intervals and Z-tests on that poll and on two medical experiments.
 
 ### Exercise 1
 
@@ -129,11 +129,11 @@ ebola_survey
 
 ###
 
-An entire-population proportion is an unknown *parameter* denoted $p$, and the sample proportion $\hat{p}$ is a sample *statistic* used as an unbiased *point estimator* when observations come from a random sample. Each of the 1,042 rows in `ebola_survey` records whether one randomly sampled New York City adult answered `favor` or `against`.
+A population proportion is an unknown *parameter* $p$, and the sample proportion $\hat{p}$ is the *statistic* that estimates it. Each of the 1,042 rows in `ebola_survey` is one randomly sampled New York City adult.
 
 ### Exercise 2
 
-Replace the code in that chunk so that it summarizes `ebola_survey` in a single row with the sample size `n`, the counts in `favor` and `against`, and the sample proportion `p_hat` in favor. Render.
+Replace the code so that it calculates the sample size, the counts in favor and against, and the sample proportion in favor. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -141,7 +141,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-2
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it summarizes ebola_survey in a single row with the sample size n, the counts in favor and against, and the sample proportion p_hat in favor. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it calculates the sample size, the counts in favor and against, and the sample proportion in favor. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -163,11 +163,11 @@ ebola_survey |>
 
 ###
 
-By the Central Limit Theorem, $\hat{p}$ follows an approximately normal distribution when observations come from a random sample of less than 10% of the population and satisfy the *large counts condition* ($n\hat{p} \geq 10$ and $n(1 - \hat{p}) \geq 10$). Here 1,042 respondents are well under 10% of New York City adults, and both 854 in favor (`p_hat` = 0.820) and 188 against far exceed 10.
+The sample proportion is nearly normal when the sample is random and the *large counts condition* holds, with at least 10 successes and 10 failures. Here 854 favor and 188 oppose, far more than 10 each.
 
 ### Exercise 3
 
-Replace the code in that chunk so that it calculates `n`, `p_hat`, the standard error `se` of `p_hat`, the 95% normal critical value `z_star`, and the `lower` and `upper` bounds of a 95% confidence interval for the population proportion. Render.
+Replace the code so that it calculates a 95% confidence interval for the proportion of New York City adults who favor the quarantine. Show the sample proportion, standard error, and critical value too. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -175,7 +175,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it calculates n, p_hat, the standard error se of p_hat, the 95% normal critical value z_star, and the lower and upper bounds of a 95% confidence interval for the population proportion. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it calculates a 95% confidence interval for the proportion of New York City adults who favor the quarantine. Show the sample proportion, standard error, and critical value too. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -201,11 +201,11 @@ ebola_survey |>
 
 ###
 
-A *confidence interval* provides a range of plausible values for a parameter using the *standard error* ($\text{SE}_{\hat{p}} = \sqrt{\hat{p}(1 - \hat{p}) / n}$) to estimate sampling variability, and in repeated random sampling about 95% of 95% intervals capture $p$. With `se` = 0.0119 and a *margin of error* of $1.96 \times 0.0119 = 0.0233$, we are 95% confident that the interval (0.796, 0.843) contains the true proportion of New York City adults who favored the quarantine.
+A *confidence interval* gives a range of plausible values for a parameter, and about 95% of 95% intervals capture the true value. We are 95% confident that the interval from 0.796 to 0.843 contains the true proportion in favor.
 
 ### Exercise 4
 
-Replace the code in that chunk so that it tests the null hypothesis $p = 0.80$ against a two-sided alternative: calculate `n`, `p_hat`, `p_null` (set to `0.80`), the null standard error `se_null` computed with `p_null`, the Z-statistic `z`, and the two-sided `p_value` from the standard normal distribution. Render.
+Replace the code so that it tests whether the true proportion in favor is 0.80, against a two-sided alternative. Show the Z-statistic and the p-value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -213,7 +213,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-4
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it tests the null hypothesis p = 0.80 against a two-sided alternative: calculate n, p_hat, p_null (set to 0.80), the null standard error se_null computed with p_null, the Z-statistic z, and the two-sided p_value from the standard normal distribution. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it tests whether the true proportion in favor is 0.80, against a two-sided alternative. Show the Z-statistic and the p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -239,11 +239,11 @@ ebola_survey |>
 
 ###
 
-A *hypothesis test* evaluates competing claims by assuming the *null hypothesis* ($H_0: p = p_0$) is true, using the *null value* $p_0 = 0.80$ in the standard error (`0.0124` rather than `0.0119`), and finding the *p-value* in the direction of the *alternative hypothesis* ($H_A: p \neq 0.80$). Because `p_value` = 0.114 exceeds the *significance level* $\alpha = 0.05$, we fail to reject $H_0$, which leaves open a *Type II error* rather than proving $p = 0.80$.
+A *hypothesis test* assumes the *null hypothesis* is true and asks how unusual the data would be. The p-value of 0.114 is above 0.05, so we fail to reject the claim that the proportion is 0.80, which is not the same as proving it.
 
 ### Exercise 5
 
-Check the normal formula by simulation. Replace the code in that chunk so that it sets the seed to 1, simulates 10,000 sample proportions from random samples of size 1,042 when the true proportion is 0.80, and summarizes their mean `sim_mean`, standard deviation `sim_sd`, and `sim_p_value`, the proportion of simulated values at least as far from 0.80 as $854 / 1042$. Render.
+Check that test by simulation. Replace the code so that it simulates 10,000 polls of 1,042 adults when the true proportion is 0.80. Find the share of polls at least as far from 0.80 as ours. Set the seed to 1 first. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -251,7 +251,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-5
 #| echo: false
 learnr2::question(
-  "Check the normal formula by simulation. Replace the code in that chunk so that it sets the seed to 1, simulates 10,000 sample proportions from random samples of size 1,042 when the true proportion is 0.80, and summarizes their mean sim_mean, standard deviation sim_sd, and sim_p_value, the proportion of simulated values at least as far from 0.80 as 854 / 1042. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Check that test by simulation. Replace the code so that it simulates 10,000 polls of 1,042 adults when the true proportion is 0.80. Find the share of polls at least as far from 0.80 as ours. Set the seed to 1 first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -275,11 +275,11 @@ tibble(
 
 ###
 
-The *sampling distribution* of $\hat{p}$ is centered on $\mu_{\hat{p}} = p$ with standard deviation $\sigma_{\hat{p}} = \sqrt{p(1 - p) / n}$. Across 10,000 simulated polls, `sim_mean` = 0.800, `sim_sd` = 0.0125, and `sim_p_value` = 0.127 closely match the normal theory values of 0.80, 0.0124, and 0.114.
+The *sampling distribution* of $\hat{p}$ centers on $p$, with a standard deviation of $\sqrt{p(1 - p) / n}$. The simulated p-value of 0.127 is close to the normal model's 0.114.
 
 ### Exercise 6
 
-Now compare two proportions. `cpr` records 90 heart-attack patients admitted after CPR and randomly assigned to a blood thinner (`treatment`) or no blood thinner (`control`). Replace the code in that chunk so that it summarizes `cpr` by `group`: the patient count `n`, the counts who `survived` and `died`, and the survival proportion `p_hat`. Render.
+Now compare two proportions. `cpr` records 90 heart-attack patients who were randomly assigned a blood thinner or no blood thinner after CPR. Replace the code so that it calculates, for each `group`, the counts who survived and died and the survival proportion. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -287,7 +287,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-6
 #| echo: false
 learnr2::question(
-  "Now compare two proportions. cpr records 90 heart-attack patients admitted after CPR and randomly assigned to a blood thinner (treatment) or no blood thinner (control). Replace the code in that chunk so that it summarizes cpr by group: the patient count n, the counts who survived and died, and the survival proportion p_hat. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Now compare two proportions. cpr records 90 heart-attack patients who were randomly assigned a blood thinner or no blood thinner after CPR. Replace the code so that it calculates, for each group, the counts who survived and died and the survival proportion. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -310,11 +310,11 @@ cpr |>
 
 ###
 
-When data come from an experiment with two randomly assigned treatments, the independence condition holds without a 10% check, and the sampling distribution of $\hat{p}_1 - \hat{p}_2$ is nearly normal when both groups have at least 10 successes and 10 failures. Survival reached 0.35 in the treatment group against 0.22 in the control group, and all four counts (11, 39, 14, and 26) clear the threshold of 10.
+In a randomized experiment, a difference in proportions is nearly normal when both groups have at least 10 successes and 10 failures. Survival was 0.35 with the blood thinner and 0.22 without it.
 
 ### Exercise 7
 
-Replace the code in that chunk so that it calculates, in a single row for `cpr`, the survival difference `diff` (`treatment` minus `control`), the unpooled standard error `se` from the two sample proportions, and the `lower` and `upper` bounds of a 90% confidence interval. Render.
+Replace the code so that it calculates a 90% confidence interval for the difference in survival proportions, treatment minus control. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -322,7 +322,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-7
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it calculates, in a single row for cpr, the survival difference diff (treatment minus control), the unpooled standard error se from the two sample proportions, and the lower and upper bounds of a 90% confidence interval. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it calculates a 90% confidence interval for the difference in survival proportions, treatment minus control. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -347,11 +347,11 @@ cpr |>
 
 ###
 
-A *two-sample Z-interval* for $p_1 - p_2$ uses the unpooled standard error $\sqrt{\hat{p}_1(1 - \hat{p}_1)/n_1 + \hat{p}_2(1 - \hat{p}_2)/n_2}$, and when the interval contains both negative and positive values we cannot tell with confidence which group has the higher rate. Because (-0.0271, 0.287) spans 0 with `se` = 0.0955, this 90-patient study does not establish whether blood thinners after CPR help or harm.
+When an interval for a difference contains both negative and positive values, we cannot tell which group has the higher rate. The interval from -0.0271 to 0.287 spans 0, so this study does not establish whether blood thinners after CPR help or harm.
 
 ### Exercise 8
 
-Replace the code in that chunk so that it runs a two-sided two-sample Z-test of $H_0: p_1 = p_2$ on `cpr`: calculate `diff` (`treatment` minus `control`), the pooled survival proportion `p_pool`, the pooled standard error `se_pool`, the Z-statistic `z`, and the two-sided `p_value`. Render.
+Replace the code so that it runs a two-sided test of whether the two survival proportions are equal, using the pooled proportion. Show the Z-statistic and the p-value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -359,7 +359,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-8
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it runs a two-sided two-sample Z-test of H0: p1 = p2 on cpr: calculate diff (treatment minus control), the pooled survival proportion p_pool, the pooled standard error se_pool, the Z-statistic z, and the two-sided p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it runs a two-sided test of whether the two survival proportions are equal, using the pooled proportion. Show the Z-statistic and the p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -386,11 +386,11 @@ cpr |>
 
 ###
 
-When testing $H_0: p_1 = p_2$, we combine both samples into the *pooled sample proportion* $\hat{p}_c = (x_1 + x_2)/(n_1 + n_2)$ to verify large counts and calculate the standard error under $H_0$. Pooling all 25 survivors across 90 patients gives `p_pool` = 0.278 and `se_pool` = 0.0950 (slightly below the unpooled 0.0955), producing `z` = 1.37 and `p_value` = 0.171.
+To test whether two proportions are equal, we combine both samples into a *pooled proportion* and use it for the standard error under the null hypothesis. Pooling the 25 survivors among 90 patients gives a p-value of 0.171.
 
 ### Exercise 9
 
-`fish_oil_18` is a list of 24 two-by-two count tables from the 5-year VITAL trial, which randomly assigned 25,871 US adults to daily marine omega-3 fish-oil supplements or a placebo. Replace the code in that chunk so that it prints the primary cardiovascular endpoint table, `fish_oil_18$major_cardio_event`. Render.
+`fish_oil_18` is a list of 24 two-by-two tables from the VITAL trial, which randomly assigned 25,871 US adults to daily fish-oil pills or a placebo. Replace the code so that it prints the main table, `fish_oil_18$major_cardio_event`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -398,7 +398,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-9
 #| echo: false
 learnr2::question(
-  "fish_oil_18 is a list of 24 two-by-two count tables from the 5-year VITAL trial, which randomly assigned 25,871 US adults to daily marine omega-3 fish-oil supplements or a placebo. Replace the code in that chunk so that it prints the primary cardiovascular endpoint table, fish_oil_18$major_cardio_event. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "fish_oil_18 is a list of 24 two-by-two tables from the VITAL trial, which randomly assigned 25,871 US adults to daily fish-oil pills or a placebo. Replace the code so that it prints the main table, fish_oil_18$major_cardio_event. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -414,11 +414,11 @@ fish_oil_18$major_cardio_event
 
 ###
 
-As sample sizes grow, the standard error shrinks, the probability of a Type II error drops, and the *power* of a test to detect even a subtle treatment effect rises. With 12,933 participants assigned to fish oil and 12,938 to placebo, and at least 386 events in every cell, both randomized independence and the large counts condition hold with room to spare.
+Larger samples shrink the standard error and raise the *power* of a test to detect a subtle effect. VITAL assigned 12,933 people to fish oil and 12,938 to placebo.
 
 ### Exercise 10
 
-Replace the code in that chunk so that it builds a summary tibble named `vital_ci` across five cardiovascular tables in `fish_oil_18` (`"major_cardio_event"`, `"cardio_event_expanded"`, `"myocardioal_infarction"` with that package spelling, `"stroke"`, and `"cardio_death"`), giving each a readable `outcome` label (`"Major Cardio"`, `"Expanded Cardio"`, `"Heart Attack"`, `"Stroke"`, `"Cardio Death"`) and calculating `p_fish`, `p_placebo`, `diff` (`fish_oil` minus `placebo`), the unpooled 95% confidence interval (`lower`, `upper`), and the two-sided pooled Z-test `p_val`. Print `vital_ci`. Render.
+Replace the code so that it builds a tibble named `vital_ci`, with one row for each of five tables in `fish_oil_18`: `major_cardio_event`, `cardio_event_expanded`, `myocardioal_infarction`, `stroke`, and `cardio_death`. Each row gives the difference in event rates, fish oil minus placebo, with a 95% confidence interval and a p-value. Print `vital_ci`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -426,7 +426,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-10
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it builds a summary tibble named vital_ci across five cardiovascular tables in fish_oil_18 (\"major_cardio_event\", \"cardio_event_expanded\", \"myocardioal_infarction\" with that package spelling, \"stroke\", and \"cardio_death\"), giving each a readable outcome label (\"Major Cardio\", \"Expanded Cardio\", \"Heart Attack\", \"Stroke\", \"Cardio Death\") and calculating p_fish, p_placebo, diff (fish_oil minus placebo), the unpooled 95% confidence interval (lower, upper), and the two-sided pooled Z-test p_val. Print vital_ci. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it builds a tibble named vital_ci, with one row for each of five tables in fish_oil_18: major_cardio_event, cardio_event_expanded, myocardioal_infarction, stroke, and cardio_death. Each row gives the difference in event rates, fish oil minus placebo, with a 95% confidence interval and a p-value. Print vital_ci. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -471,13 +471,15 @@ vital_ci <- imap(outcomes, \(nm, label) {
 vital_ci
 ```
 
+The rest of this section uses this object. If your numbers differ from ours, replace your code with ours.
+
 ###
 
-Testing many hypotheses inflates the chance of a *Type I error* (rejecting a true null hypothesis), since 5% of tests at $\alpha = 0.05$ come out significant by chance alone. On VITAL's primary `Major Cardio` endpoint, event rates were 2.98% on fish oil versus 3.24% on placebo (`p_val` = 0.240, `Expanded Cardio` `p_val` = 0.219), and only the secondary `Heart Attack` endpoint excluded zero (-0.00704 to -0.00145).
+Testing many hypotheses inflates the chance of a *Type I error*, rejecting a true null hypothesis, since 5% of tests at the 0.05 level come out significant by chance alone. Only the heart attack interval excludes zero, and heart attack was a secondary outcome.
 
 ### Exercise 11
 
-Replace the line that prints `vital_ci` with a plot showing each outcome's point estimate (`diff`) and 95% confidence interval (`lower` to `upper`) on the horizontal axis against `outcome` on the vertical axis, with a vertical reference line at 0. Render.
+Replace the line that prints `vital_ci` with a plot of each outcome's difference and 95% confidence interval, with a vertical line at 0. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -485,7 +487,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-11
 #| echo: false
 learnr2::question(
-  "Replace the line that prints vital_ci with a plot showing each outcome's point estimate (diff) and 95% confidence interval (lower to upper) on the horizontal axis against outcome on the vertical axis, with a vertical reference line at 0. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the line that prints vital_ci with a plot of each outcome's difference and 95% confidence interval, with a vertical line at 0. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -507,11 +509,11 @@ vital_ci |>
 
 ###
 
-Every confidence interval is narrower than 1 percentage point because the margin of error shrinks in proportion to $1 / \sqrt{n}$. Four of the five intervals cross the vertical line at zero, showing that the 25,871-person trial rules out any large cardiovascular effect of daily fish-oil pills.
+Every interval is narrower than 1 percentage point, because the margin of error shrinks as the sample grows. Four of the five intervals cross zero.
 
 ### Exercise 12
 
-Improve the plot. Reorder the outcomes by their risk difference, make the zero line dashed, format the horizontal axis in percentage points (`" pts"`), and add a title, human-readable axis labels, a subtitle stating the main finding on the primary cardiovascular endpoint, and a source caption naming Manson et al. (2018) and the sample size. Give it a minimal theme. Render.
+Improve the plot. Order the outcomes by their difference, make the zero line dashed, and show the axis in percentage points. Add a title, axis labels, a subtitle stating the finding for major cardiovascular events, and a caption naming Manson et al. (2018) and the sample size. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -519,7 +521,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: one-proportion-and-two-proportion-z-intervals-and-tests-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Reorder the outcomes by their risk difference, make the zero line dashed, format the horizontal axis in percentage points (\" pts\"), and add a title, human-readable axis labels, a subtitle stating the main finding on the primary cardiovascular endpoint, and a source caption naming Manson et al. (2018) and the sample size. Give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Order the outcomes by their difference, make the zero line dashed, and show the axis in percentage points. Add a title, axis labels, a subtitle stating the finding for major cardiovascular events, and a caption naming Manson et al. (2018) and the sample size. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -551,9 +553,34 @@ vital_ci |>
 
 ###
 
-Because VITAL randomly assigned fish oil and placebo across 25,871 adults, these narrow intervals support a causal conclusion. Daily fish oil did not meaningfully reduce major cardiovascular events over five years, pinning the primary difference between -0.68 and +0.17 percentage points.
+Because VITAL randomly assigned its 25,871 adults, these narrow intervals support a causal conclusion. Daily fish oil did not meaningfully reduce major cardiovascular events over five years.
 
 ### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: one-proportion-and-two-proportion-z-intervals-and-tests-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the five-year difference in risk, fish oil minus placebo, for five cardiovascular outcomes in the VITAL trial, each with a 95% confidence interval. Four of the five intervals cross zero, and major cardiovascular events differed by only -0.25 percentage points.
+
+###
+
+A narrow interval around zero is a finding in itself. It rules out any large effect of the treatment.
+
+### Exercise 14
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -564,7 +591,7 @@ Analyze proportion intervals and VITAL trial
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: one-proportion-and-two-proportion-z-intervals-and-tests-13
+#| label: one-proportion-and-two-proportion-z-intervals-and-tests-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Analyze proportion intervals and VITAL trial In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -582,11 +609,11 @@ learnr2::question(
 
 ###
 
-One-sample and two-sample Z procedures handle categorical variables with two outcomes across one or two groups. When a categorical variable has three or more categories, or when we compare outcomes across three or more groups, we need chi-square tests.
+Z procedures handle a variable with two outcomes in one or two groups. With three or more categories, or three or more groups, we need chi-square tests.
 
 ## Chi-square goodness-of-fit, homogeneity, and independence
 
-Chi-square tests measure how far observed counts fall from the counts expected under a null hypothesis across all cells of a one-way or two-way table. This section tests county jury representation (`jury`), a three-algorithm Google search experiment (`gsearch`), and an experiment on how a buyer's question affects seller honesty (`ask`).
+Chi-square tests measure how far observed counts fall from the counts expected under a null hypothesis, across every cell of a table. This section tests jury representation, a search experiment, and an experiment on seller honesty.
 
 ### Exercise 1
 
@@ -614,11 +641,11 @@ jury
 
 ###
 
-When we want to see whether a single categorical variable with multiple categories matches a specified population distribution, we use a *chi-square goodness of fit test*. Each of the 275 rows in `jury` records the race or ethnicity of one sampled juror (`black`, `hispanic`, `other`, or `white`).
+A *chi-square goodness of fit test* checks whether one categorical variable matches a specified population distribution. Each of the 275 rows in `jury` records the race or ethnicity of one sampled juror.
 
 ### Exercise 2
 
-In this county, registered voters are 7% `black`, 12% `hispanic`, 9% `other`, and 72% `white`. Replace the code in that chunk so that it counts `jury` by `race` (naming the count `observed`), adds a column `prop_reg` with those registered-voter proportions, and calculates each category's `expected` count and chi-square `contribution`, `(observed - expected)^2 / expected`. Render.
+In this county, registered voters are 7% black, 12% hispanic, 9% other, and 72% white. Replace the code so that it counts the jurors by `race` and calculates each category's expected count and chi-square contribution. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -626,7 +653,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-2
 #| echo: false
 learnr2::question(
-  "In this county, registered voters are 7% black, 12% hispanic, 9% other, and 72% white. Replace the code in that chunk so that it counts jury by race (naming the count observed), adds a column prop_reg with those registered-voter proportions, and calculates each category's expected count and chi-square contribution, (observed - expected)^2 / expected. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In this county, registered voters are 7% black, 12% hispanic, 9% other, and 72% white. Replace the code so that it counts the jurors by race and calculates each category's expected count and chi-square contribution. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -648,11 +675,11 @@ jury |>
 
 ###
 
-The chi-square goodness of fit test requires independent observations (here a random sample of less than 10% of registered voters) and at least 5 expected cases in every category under $H_0$. All four expected counts (19.3, 33.0, 24.8, and 198.0) easily exceed 5, with `black` (26 observed versus 19.25 expected) contributing the largest single term, 2.37.
+The test needs independent observations and at least 5 expected cases in every category. All four expected counts clear 5, and black jurors, 26 observed against 19.25 expected, contribute the largest term.
 
 ### Exercise 3
 
-Extend that pipeline so that it summarizes the four rows into the chi-square test statistic `chi_sq` (the sum of `contribution`), the degrees of freedom `df` (number of categories minus 1), and the upper-tail `p_value` from the chi-square distribution. Render.
+Extend that code so that it adds up the contributions into the chi-square statistic and finds its degrees of freedom and p-value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -660,7 +687,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-3
 #| echo: false
 learnr2::question(
-  "Extend that pipeline so that it summarizes the four rows into the chi-square test statistic chi_sq (the sum of contribution), the degrees of freedom df (number of categories minus 1), and the upper-tail p_value from the chi-square distribution. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Extend that code so that it adds up the contributions into the chi-square statistic and finds its degrees of freedom and p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -687,11 +714,11 @@ jury |>
 
 ###
 
-Under $H_0$, the goodness-of-fit statistic $\chi^2 = \sum (\text{observed} - \text{expected})^2 / \text{expected}$ follows a non-negative, right-skewed *chi-square distribution* parameterized by $k - 1$ *degrees of freedom*, with the p-value always in the upper tail. Here $\chi^2 = 5.89$ on `df` = 3 gives `p_value` = 0.117, which exceeds 0.05 and provides no convincing evidence of racial bias in jury selection.
+Under the null hypothesis, the statistic follows a right-skewed *chi-square distribution* with k - 1 *degrees of freedom*, and the p-value is always the upper tail. A p-value of 0.117 gives no convincing evidence of racial bias in jury selection.
 
 ### Exercise 4
 
-Verify that chi-square p-value by simulation. Replace the code in that chunk so that it sets the seed to 1, simulates 10,000 random juries of size 275 drawn from the registered-voter proportions `c(0.07, 0.12, 0.09, 0.72)`, computes the chi-square statistic for each simulated jury, and summarizes their mean `sim_mean` and `sim_p_value`, the proportion at least as large as `5.88961`. Render.
+Check that p-value by simulation. Replace the code so that it simulates 10,000 juries of 275 drawn from the registered-voter proportions, and finds the share whose chi-square statistic is at least as large as ours. Set the seed to 1 first. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -699,7 +726,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-4
 #| echo: false
 learnr2::question(
-  "Verify that chi-square p-value by simulation. Replace the code in that chunk so that it sets the seed to 1, simulates 10,000 random juries of size 275 drawn from the registered-voter proportions c(0.07, 0.12, 0.09, 0.72), computes the chi-square statistic for each simulated jury, and summarizes their mean sim_mean and sim_p_value, the proportion at least as large as 5.88961. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Check that p-value by simulation. Replace the code so that it simulates 10,000 juries of 275 drawn from the registered-voter proportions, and finds the share whose chi-square statistic is at least as large as ours. Set the seed to 1 first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -725,11 +752,11 @@ tibble(
 
 ###
 
-As the degrees of freedom increase, a chi-square distribution shifts right (its theoretical mean equals its degrees of freedom) and becomes less skewed. Across 10,000 simulated juries, `sim_mean` = 3.02 matches `df` = 3, and `sim_p_value` = 0.119 confirms the theoretical `0.117`.
+A chi-square distribution's mean equals its degrees of freedom. The simulated statistics average 3.02, close to 3, and the simulated p-value of 0.119 confirms the theory.
 
 ### Exercise 5
 
-Now move to two-way tables. Replace the code in that chunk so that it prints `gsearch`, a simulated experiment of 10,000 Google search queries randomly assigned across three search algorithms. Render.
+Now move to two-way tables. Replace the code so that it prints `gsearch`, a simulated experiment that randomly assigned 10,000 Google searches to three search algorithms. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -737,7 +764,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-5
 #| echo: false
 learnr2::question(
-  "Now move to two-way tables. Replace the code in that chunk so that it prints gsearch, a simulated experiment of 10,000 Google search queries randomly assigned across three search algorithms. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Now move to two-way tables. Replace the code so that it prints gsearch, a simulated experiment that randomly assigned 10,000 Google searches to three search algorithms. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -753,19 +780,44 @@ gsearch
 
 ###
 
-A *chi-square test for homogeneity* compares the distribution of a categorical variable across multiple populations or randomly assigned treatments, whereas a *chi-square test for independence* tests whether two categorical variables are associated within a single random sample. Watch the column names in `gsearch`, where `outcome` actually stores the assigned algorithm (`current`, `test 1`, `test 2`) and `type` stores whether the user needed a follow-up search (`no new search` versus `new search`).
+A *chi-square test for homogeneity* compares a categorical variable across several groups or treatments. A *chi-square test for independence* asks whether two categorical variables are associated within one random sample.
 
 ### Exercise 6
 
-Replace the code in that chunk so that it counts `gsearch` by `type` and `outcome`, then adds each cell's row total `row_tot`, column total `col_tot`, two-way expected count `expected` (`row_tot * col_tot / sum(n)`), and chi-square contribution `contrib`. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, how does a chi-square test for homogeneity differ from a chi-square test for independence?
 
 ```{r}
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-6
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it counts gsearch by type and outcome, then adds each cell's row total row_tot, column total col_tot, two-way expected count expected (row_tot * col_tot / sum(n)), and chi-square contribution contrib. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, how does a chi-square test for homogeneity differ from a chi-square test for independence?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A test for homogeneity compares the distribution of one categorical variable across several groups or treatments. A test for independence asks whether two categorical variables are related within a single random sample.
+
+###
+
+In `gsearch`, the column `outcome` actually stores the assigned algorithm, and `type` stores whether the user needed a new search.
+
+### Exercise 7
+
+Replace the code so that it counts `gsearch` by `type` and `outcome`, and adds each cell's row total, column total, expected count, and chi-square contribution. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-7
+#| echo: false
+learnr2::question(
+  "Replace the code so that it counts gsearch by type and outcome, and adds each cell's row total, column total, expected count, and chi-square contribution. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -774,7 +826,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-6-answer
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-7-answer
 #| echo: true
 gsearch |>
   count(type, outcome) |>
@@ -788,19 +840,19 @@ gsearch |>
 
 ###
 
-Both homogeneity and independence tests compute each cell's expected count as $(\text{row total} \times \text{column total}) / \text{table total}$ and require every expected count to be at least 5. All six expected counts (730.5 to 3,539) far exceed 5, and the largest cell contribution (`3.22`) comes from `test 2` having fewer unsuccessful `new search` queries than expected (`682` observed versus `730.5` expected).
+In a two-way table, each cell's expected count is its row total times its column total, divided by the table total. Every expected count here is at least 730.5, far above the minimum of 5.
 
-### Exercise 7
+### Exercise 8
 
-Extend that pipeline so that it summarizes `gsearch` into `chi_sq`, two-way degrees of freedom `df` (`(rows - 1) * (columns - 1)`), and the upper-tail `p_value`. Render.
+Extend that code so that it finds the chi-square statistic, its degrees of freedom, and its p-value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-7
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-8
 #| echo: false
 learnr2::question(
-  "Extend that pipeline so that it summarizes gsearch into chi_sq, two-way degrees of freedom df ((rows - 1) * (columns - 1)), and the upper-tail p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Extend that code so that it finds the chi-square statistic, its degrees of freedom, and its p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -809,7 +861,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-7-answer
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-8-answer
 #| echo: true
 gsearch |>
   count(type, outcome) |>
@@ -828,39 +880,11 @@ gsearch |>
 
 ###
 
-For any two-way table, the chi-square statistic has $(\text{number of rows} - 1) \times (\text{number of columns} - 1)$ degrees of freedom. Here $\chi^2 = 6.12$ on `df` = 2 yields `p_value` = 0.0469, rejecting $H_0$ at $\alpha = 0.05$ and showing that search satisfaction differed across the three algorithms (`72.7%` in `test 2` versus `70.2%` in `current` and `70.0%` in `test 1`).
-
-### Exercise 8
-
-Replace the code in that chunk so that it prints `ask`. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
-
-```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-8
-#| echo: false
-learnr2::question(
-  "Replace the code in that chunk so that it prints ask. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-8-answer
-#| echo: true
-ask
-```
-
-###
-
-In `ask`, 219 participants were paid \$10 plus 5% of the sale price to sell a used iPod that had mysteriously frozen twice. Unbeknownst to the sellers, scripted buyers randomly ended with one of three questions (`general`, `pos_assumption`, or `neg_assumption`) to test whether question phrasing affects whether sellers `disclose` or `hide` the defect.
+A two-way table has (rows - 1) × (columns - 1) degrees of freedom, here 2. The p-value of 0.0469 is below 0.05, so search satisfaction differed across the three algorithms.
 
 ### Exercise 9
 
-Replace the code in that chunk so that it reshapes `ask` into a two-way summary with one row per `question_class`, columns for `disclose` and `hide`, the row `total`, and `prop_disclose`, the proportion who disclosed the freeze. Render.
+Replace the code so that it prints `ask`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -868,7 +892,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-9
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it reshapes ask into a two-way summary with one row per question_class, columns for disclose and hide, the row total, and prop_disclose, the proportion who disclosed the freeze. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it prints ask. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -878,6 +902,34 @@ learnr2::question(
 
 ```{r}
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-9-answer
+#| echo: true
+ask
+```
+
+###
+
+In `ask`, 219 people were paid to sell a used iPod that had frozen twice. Scripted buyers asked one of three randomly assigned questions, to test whether the phrasing affects whether sellers disclose the defect.
+
+### Exercise 10
+
+Replace the code so that it shows one row for each `question_class`, with the numbers who disclosed and hid the defect, the total, and the proportion who disclosed. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-10
+#| echo: false
+learnr2::question(
+  "Replace the code so that it shows one row for each question_class, with the numbers who disclosed and hid the defect, the total, and the proportion who disclosed. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-10-answer
 #| echo: true
 ask |>
   count(question_class, response) |>
@@ -890,19 +942,19 @@ ask |>
 
 ###
 
-Each randomly assigned question went to 73 sellers, yet seller honesty jumped 18-fold depending on what the buyer asked. Only 2 of 73 sellers (`0.0274`, or 2.7%) disclosed the freeze after `"What can you tell me about it?"` (`general`), compared with 23 (`0.315`, or 31.5%) after `"It doesn't have any problems, does it?"` (`pos_assumption`) and 36 (`0.493`, or 49.3%) after `"What problems does it have?"` (`neg_assumption`).
+Each question went to 73 sellers. Only 2.7% disclosed the freeze after the general question, against 49.3% after \"What problems does it have?\"
 
-### Exercise 10
+### Exercise 11
 
-Replace the code in that chunk so that it counts `ask` by `question_class` and `response`, then adds `row_tot`, `col_tot`, `expected` (`row_tot * col_tot / sum(n)`), and each cell's chi-square contribution `contrib`. Render.
+Replace the code so that it counts `ask` by `question_class` and `response`, and adds each cell's row total, column total, expected count, and chi-square contribution. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-10
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it counts ask by question_class and response, then adds row_tot, col_tot, expected (row_tot * col_tot / sum(n)), and each cell's chi-square contribution contrib. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it counts ask by question_class and response, and adds each cell's row total, column total, expected count, and chi-square contribution. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -911,7 +963,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-10-answer
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-11-answer
 #| echo: true
 ask |>
   count(question_class, response) |>
@@ -925,19 +977,19 @@ ask |>
 
 ###
 
-Each term in the chi-square sum reveals that cell's *chi-square contribution*, showing which combinations deviate furthest from what $H_0$ predicts. Because all three groups have 73 sellers, every group expects 20.3 disclosures and 52.7 hidden defects, and `general` (`16.5 + 6.38 = 22.9`) plus `neg_assumption` (`12.1 + 4.66 = 16.7`) supply nearly the entire statistic while `pos_assumption` contributes less than 0.5.
+Each cell's *chi-square contribution* shows how far it deviates from what the null hypothesis predicts. The general and negative-assumption questions supply nearly the entire statistic.
 
-### Exercise 11
+### Exercise 12
 
-Extend that pipeline so that it summarizes `ask` into `chi_sq`, `df`, and the upper-tail `p_value`. Render.
+Extend that code so that it finds the chi-square statistic, its degrees of freedom, and its p-value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-11
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-12
 #| echo: false
 learnr2::question(
-  "Extend that pipeline so that it summarizes ask into chi_sq, df, and the upper-tail p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Extend that code so that it finds the chi-square statistic, its degrees of freedom, and its p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -946,7 +998,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-11-answer
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-12-answer
 #| echo: true
 ask |>
   count(question_class, response) |>
@@ -965,46 +1017,11 @@ ask |>
 
 ###
 
-A larger $\chi^2$ value represents stronger overall deviation between observed and expected counts and produces a smaller upper-tail p-value. With `chi_sq` = 40.1 on `df` = 2 and `p_value` = $1.93 \times 10^{-9}$, this randomized experiment gives overwhelming causal evidence that question phrasing changes seller honesty.
-
-### Exercise 12
-
-Replace the code in that chunk with a bar chart of the proportion of sellers who disclosed the defect (`prop_disclose`) for each `question_class`, with a horizontal reference line at the overall disclosure rate across all 219 sellers. Render.
-
-Take a screenshot of the plot in your rendered page and paste it below.
-
-```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-12
-#| echo: false
-learnr2::question(
-  "Replace the code in that chunk with a bar chart of the proportion of sellers who disclosed the defect (prop_disclose) for each question_class, with a horizontal reference line at the overall disclosure rate across all 219 sellers. Render. Take a screenshot of the plot in your rendered page and paste it below.",
-  type = "reflection",
-  allow_image = TRUE,
-  allow_text = FALSE,
-  show_text = FALSE
-)
-```
-
-###
-
-```{r}
-#| label: chi-square-goodness-of-fit-homogeneity-and-independence-12-answer
-#| echo: true
-#| fig-alt: "Bar chart of seller disclosure proportions (prop_disclose) by question_class (general, neg_assumption, pos_assumption), with a horizontal line at the overall disclosure rate near 0.28. The general bar barely rises above 0.03, pos_assumption sits just above the 0.28 line at 0.32, and neg_assumption reaches nearly 0.50."
-ask |>
-  summarize(prop_disclose = mean(response == "disclose"), .by = question_class) |>
-  ggplot(aes(x = question_class, y = prop_disclose)) +
-  geom_col() +
-  geom_hline(yintercept = mean(ask$response == "disclose"))
-```
-
-###
-
-The horizontal line marks 0.279 (`61 / 219`), the disclosure rate every group would share under the null hypothesis of homogeneity. Visually, `pos_assumption` sits close to that benchmark while `general` collapses near zero and `neg_assumption` rises to nearly half of all sellers.
+A larger chi-square statistic means a bigger overall gap between observed and expected counts, and a smaller p-value. A statistic of 40.1 on 2 degrees of freedom gives overwhelming evidence that question phrasing changes seller honesty.
 
 ### Exercise 13
 
-Improve the bar chart. Give each question class a clear two-line label showing its name and question wording, order the bars from lowest to highest disclosure rate, make the overall benchmark line dashed, label each bar with its percentage, format the vertical axis as percentages from 0% to 58% so the labels fit, and add a title, human-readable axis labels, a subtitle stating the main finding, and a source caption naming Minson, Ruedy, and Schweitzer (2018). Give it a minimal theme. Render.
+Replace the code with a bar chart of the proportion of sellers who disclosed the defect for each `question_class`, with a horizontal line at the overall disclosure rate. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -1012,7 +1029,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-13
 #| echo: false
 learnr2::question(
-  "Improve the bar chart. Give each question class a clear two-line label showing its name and question wording, order the bars from lowest to highest disclosure rate, make the overall benchmark line dashed, label each bar with its percentage, format the vertical axis as percentages from 0% to 58% so the labels fit, and add a title, human-readable axis labels, a subtitle stating the main finding, and a source caption naming Minson, Ruedy, and Schweitzer (2018). Give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a bar chart of the proportion of sellers who disclosed the defect for each question_class, with a horizontal line at the overall disclosure rate. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1024,6 +1041,41 @@ learnr2::question(
 
 ```{r}
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-13-answer
+#| echo: true
+#| fig-alt: "Bar chart of seller disclosure proportions (prop_disclose) by question_class (general, neg_assumption, pos_assumption), with a horizontal line at the overall disclosure rate near 0.28. The general bar barely rises above 0.03, pos_assumption sits just above the 0.28 line at 0.32, and neg_assumption reaches nearly 0.50."
+ask |>
+  summarize(prop_disclose = mean(response == "disclose"), .by = question_class) |>
+  ggplot(aes(x = question_class, y = prop_disclose)) +
+  geom_col() +
+  geom_hline(yintercept = mean(ask$response == "disclose"))
+```
+
+###
+
+The line marks 0.279, the disclosure rate every group would share under the null hypothesis. The general question falls near zero, while the negative assumption rises to nearly half.
+
+### Exercise 14
+
+Improve the bar chart. Give each bar a two-line label with its name and question wording, order the bars by disclosure rate, make the line dashed, and label each bar with its percentage. Show the y-axis as percentages, with room for the labels. Add a title, axis labels, a subtitle stating the finding, and a caption naming Minson, Ruedy, and Schweitzer (2018). Use a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-14
+#| echo: false
+learnr2::question(
+  "Improve the bar chart. Give each bar a two-line label with its name and question wording, order the bars by disclosure rate, make the line dashed, and label each bar with its percentage. Show the y-axis as percentages, with room for the labels. Add a title, axis labels, a subtitle stating the finding, and a caption naming Minson, Ruedy, and Schweitzer (2018). Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-14-answer
 #| echo: true
 #| fig-alt: "Bar chart of the percentage of iPod sellers disclosing a past freeze across three buyer question framings, ordered from General at 2.7% to Positive Assumption at 31.5% and Negative Assumption at 49.3%, with a dashed horizontal line at the overall 27.9% rate. Directly asking what problems the iPod had raised seller disclosure from 2.7% to 49.3%."
 ask |>
@@ -1066,11 +1118,36 @@ ask |>
 
 ###
 
-A chi-square test tells us whether groups differ overall, while comparing group proportions and cell contributions shows *where* and *how* they differ. Asking an open-ended general question invited sellers to omit the defect, whereas presuming a problem existed made honesty nearly 50-50.
+A chi-square test tells us whether groups differ overall, while group proportions and cell contributions show where and how they differ. An open-ended question invited sellers to hide the defect.
+
+### Exercise 15
+
+Describe what this graphic shows.
+
+```{r}
+#| label: chi-square-goodness-of-fit-homogeneity-and-independence-15
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the percent of iPod sellers who disclosed a past freeze, for each of three buyer questions. Only 2.7% disclosed after the general question, against 31.5% after the positive assumption and 49.3% after asking what problems it had.
+
+###
+
+Randomly assigning the questions is what lets us say the phrasing caused the change in honesty.
 
 ## Summary
 
-This tutorial covered [Chapter 3: Inference for categorical data: proportions](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_inference_for_props) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You have learned to construct confidence intervals and Z-tests for one and two proportions, and to run chi-square tests of goodness of fit, homogeneity, and independence on one-way and two-way tables.
+This tutorial covered [Chapter 3: Inference for categorical data: proportions](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_inference_for_props) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You have learned to build confidence intervals and Z-tests for one and two proportions, and to run chi-square tests on one-way and two-way tables.
 
 For the VITAL randomized trial of omega-3 fatty acids, read Manson et al.'s "[Marine n-3 Fatty Acids and Prevention of Cardiovascular Disease and Cancer](https://doi.org/10.1056/NEJMoa1811403)" in the *New England Journal of Medicine*. For the iPod negotiation experiment, read Julia Minson, Nicole Ruedy, and Maurice Schweitzer's "[There *Is* Such a Thing as a Stupid Question: Question Disclosure in Strategic Communication](https://doi.org/10.1016/j.obhdp.2018.05.006)."
 
@@ -1098,7 +1175,7 @@ Your answer should look like `https://github.com/your-github-username/inference-
 
 ###
 
-Choosing the right categorical inference procedure comes down to the study design and table shape: Z-intervals and Z-tests for a binary outcome in one or two groups, chi-square goodness of fit for one multi-category sample against fixed proportions, and two-way chi-square tests for homogeneity across multiple groups or independence in a single sample.
+Choose a procedure by study design and table shape. Use Z procedures for a two-outcome variable in one or two groups, and chi-square tests for more categories or more groups.
 
 ### Exercise 2
 

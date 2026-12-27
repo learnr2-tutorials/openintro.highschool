@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 2: Probability, random variables, and probability distributions](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_probability) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You will learn how to summarize categorical relationships with two-way tables and conditional probabilities, model discrete and continuous random variables with binomial and normal distributions, and simulate sampling and randomization distributions to see the Central Limit Theorem at work.
+This tutorial covers [Chapter 2: Probability, random variables, and probability distributions](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_probability) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You will learn to find conditional probabilities in two-way tables, to model random variables with binomial and normal distributions, and to see the Central Limit Theorem at work in simulations. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -101,7 +101,7 @@ library(scales)
 
 ## Two-way tables, conditional probability, and spam filters
 
-Data scientists use statistics to filter spam from incoming email messages by noting specific characteristics of an email. This section uses `email` and `smallpox` to build two-way tables, check independence, invert conditional probabilities, and visualize how combining clues strengthens a spam classifier.
+Data scientists use statistics to filter spam from incoming email messages by noting specific characteristics of an email. This section builds two-way tables and conditional probabilities from `email` and `smallpox`.
 
 ### Exercise 1
 
@@ -129,7 +129,7 @@ email
 
 ###
 
-Each of the 3,921 rows represents one incoming message measured on 21 variables, including `spam` (`1` for spam, `0` for regular mail), `format` (`1` for HTML, `0` for plain text), and `winner` (`yes` or `no`). Only 367 of the 3,921 messages are spam, a marginal spam rate of 9.4%.
+Each of the 3,921 rows is one incoming message. Only 367 of them are spam, a marginal spam rate of 9.4%.
 
 ### Exercise 2
 
@@ -165,7 +165,7 @@ Every message came from one coauthor's Gmail inbox during the first three months
 
 ### Exercise 3
 
-Replace the code in that chunk so that it recodes `spam` as `"spam"` (`1`) or `"not spam"` (`0`) and `format` as `"HTML"` (`1`) or `"text"` (`0`), counts each combination, and spreads the counts into a table with one row per `spam` status and columns `text` and `HTML`. Render.
+Replace the code so that it builds a two-way table of `spam` against `format`, with readable labels in place of the 0 and 1 codes. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -173,7 +173,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-way-tables-conditional-probability-and-spam-filters-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it recodes spam as \"spam\" (1) or \"not spam\" (0) and format as \"HTML\" (1) or \"text\" (0), counts each combination, and spreads the counts into a table with one row per spam status and columns text and HTML. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it builds a two-way table of spam against format, with readable labels in place of the 0 and 1 codes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -196,11 +196,11 @@ email |>
 
 ###
 
-A table that summarizes data for two categorical variables in this way is called a *two-way table* or a *contingency table*. Each value in the table represents the count of times a particular combination of outcomes occurred, such as 209 plain-text spam emails and 158 HTML spam emails.
+A table that summarizes two categorical variables this way is called a *two-way table* or a *contingency table*. Each value counts one combination of outcomes, such as the 209 plain-text spam emails.
 
 ### Exercise 4
 
-Replace the code in that chunk so that it summarizes `email` in one row with four proportions rounded to 3 decimal places: the marginal spam proportion (`p_spam`), the marginal plain-text proportion where `format == 0` (`p_text`), the joint proportion that are both spam and plain text (`p_both`), and the union proportion that are spam or plain text (`p_either`). Render.
+Replace the code so that it calculates four proportions for `email`: spam, plain text, both spam and plain text, and spam or plain text. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -208,7 +208,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-way-tables-conditional-probability-and-spam-filters-4
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it summarizes email in one row with four proportions rounded to 3 decimal places: the marginal spam proportion (p_spam), the marginal plain-text proportion where format == 0 (p_text), the joint proportion that are both spam and plain text (p_both), and the union proportion that are spam or plain text (p_either). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it calculates four proportions for email: spam, plain text, both spam and plain text, and spam or plain text. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -230,11 +230,11 @@ email |>
 
 ###
 
-Two events are *mutually exclusive*, or *disjoint*, if they cannot happen together, whereas `p_both` is 0.053 (209 of 3,921 emails). For overlapping events, the *General Addition Rule* $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ subtracts that overlap once so `(367 + 1,195 - 209) / 3,921 = 0.345`.
+The *General Addition Rule* finds the chance of A or B by adding their chances and subtracting the chance of both, here 0.053, so the overlap is not counted twice. Events that cannot happen together are *disjoint*, or *mutually exclusive*.
 
 ### Exercise 5
 
-Replace the code in that chunk so that for each email `format` (labeled `"HTML"` for `1` and `"text"` for `0`), it computes the total count `n`, the spam count `spam_n`, and the conditional spam proportion `prop_spam` rounded to 3 decimal places. Render.
+Replace the code so that it calculates, for each email `format`, the number of emails, the number of spam emails, and the proportion that are spam. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -242,7 +242,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-way-tables-conditional-probability-and-spam-filters-5
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that for each email format (labeled \"HTML\" for 1 and \"text\" for 0), it computes the total count n, the spam count spam_n, and the conditional spam proportion prop_spam rounded to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it calculates, for each email format, the number of emails, the number of spam emails, and the proportion that are spam. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -265,11 +265,11 @@ email |>
 
 ###
 
-A *conditional probability* $P(A \mid B) = P(A \cap B) / P(B)$ restricts our view to cases meeting a known condition, and two events are *independent* only when $P(A \mid B) = P(A)$. Plain-text messages are spam 17.5% of the time (`209 / 1,195`) compared with 5.8% for HTML messages (`158 / 2,726`) and 9.4% overall, proving that spam status and format are dependent.
+A *conditional probability* restricts our view to cases that meet a condition, and two events are *independent* only when the condition leaves the probability unchanged. Plain-text messages are spam 17.5% of the time, against 5.8% for HTML, so spam and format are dependent.
 
 ### Exercise 6
 
-Replace the code in that chunk so that for each level of `winner`, it computes the total count `n`, the spam count `spam_n`, and the conditional spam proportion `prop_spam` rounded to 3 decimal places. Render.
+Replace the code so that it makes the same calculation for each level of `winner`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -277,7 +277,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-way-tables-conditional-probability-and-spam-filters-6
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that for each level of winner, it computes the total count n, the spam count spam_n, and the conditional spam proportion prop_spam rounded to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it makes the same calculation for each level of winner. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -299,11 +299,11 @@ email |>
 
 ###
 
-Messages containing the word `"winner"` jump to 31.2% spam (`20 / 64`), more than triple the 9.0% rate among messages without `"winner"`. Even so, this single feature is insufficient on its own to block mail automatically because 44 of those 64 `"winner"` emails are legitimate.
+Messages containing the word winner are 31.2% spam, more than triple the rate for other messages. Even so, most of them are legitimate, so this one clue cannot block mail by itself.
 
 ### Exercise 7
 
-Replace the code in that chunk so that for each combination of `format` (`"HTML"` versus `"text"`) and `winner`, it computes `n`, `spam_n`, and `prop_spam` rounded to 3 decimal places, sorted from highest to lowest `prop_spam`. Render.
+Replace the code so that it makes the same calculation for each combination of `format` and `winner`, sorted from the highest spam proportion to the lowest. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -311,7 +311,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-way-tables-conditional-probability-and-spam-filters-7
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that for each combination of format (\"HTML\" versus \"text\") and winner, it computes n, spam_n, and prop_spam rounded to 3 decimal places, sorted from highest to lowest prop_spam. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it makes the same calculation for each combination of format and winner, sorted from the highest spam proportion to the lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -335,11 +335,11 @@ email |>
 
 ###
 
-When we combine characteristics carefully, weak individual clues reinforce one another into a much sharper classifier. Plain-text emails containing `"winner"` are spam 56.5% of the time (`13 / 23`), ten times the 5.6% spam rate of HTML emails without `"winner"` (`151 / 2,685`).
+Combined carefully, weak clues reinforce each other into a much sharper classifier. Plain-text emails containing winner are spam 56.5% of the time, ten times the 5.6% rate for HTML emails without it.
 
 ### Exercise 8
 
-`smallpox` records 6,224 residents exposed to smallpox in Boston in 1721, classified by `inoculated` (`yes` or `no`) and `result` (`lived` or `died`). Replace the code in that chunk so that for each level of `inoculated`, it computes the total count `n`, the death count `died_n`, `prop_lived`, and `prop_died`, with proportions rounded to 3 decimal places. Render.
+`smallpox` records 6,224 Boston residents exposed to smallpox in 1721. Replace the code so that it calculates, for each level of `inoculated`, the number of residents, the number who died, and the proportions who lived and died. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -347,7 +347,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-way-tables-conditional-probability-and-spam-filters-8
 #| echo: false
 learnr2::question(
-  "smallpox records 6,224 residents exposed to smallpox in Boston in 1721, classified by inoculated (yes or no) and result (lived or died). Replace the code in that chunk so that for each level of inoculated, it computes the total count n, the death count died_n, prop_lived, and prop_died, with proportions rounded to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "smallpox records 6,224 Boston residents exposed to smallpox in 1721. Replace the code so that it calculates, for each level of inoculated, the number of residents, the number who died, and the proportions who lived and died. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -370,11 +370,11 @@ smallpox |>
 
 ###
 
-Inoculated residents survived 97.5% of the time and died 2.5% of the time (`6 / 244`), whereas uninoculated residents died 14.1% of the time (`844 / 5,980`), as documented in Frank Fenner's *Smallpox and Its Eradication*. Because Boston residents self-selected whether to be inoculated, these observational data alone cannot rule out confounding variables such as wealth or access to medical care.
+Inoculated residents died 2.5% of the time, against 14.1% for those not inoculated. Residents chose whether to be inoculated, so these observational data cannot rule out confounders such as wealth or access to medical care.
 
 ### Exercise 9
 
-Now invert the conditioning to compare $P(\text{inoculated} \mid \text{lived})$ against $P(\text{lived} \mid \text{inoculated})$. Replace the code in that chunk so that for each `result` in `smallpox`, it computes the total count `n`, the count who were inoculated (`inoculated_n`), and `prop_inoculated` rounded to 3 decimal places. Render.
+Now flip the condition. Replace the code so that it calculates, for each `result` in `smallpox`, the number of residents, the number inoculated, and the proportion inoculated. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -382,7 +382,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-way-tables-conditional-probability-and-spam-filters-9
 #| echo: false
 learnr2::question(
-  "Now invert the conditioning to compare P(inoculated | lived) against P(lived | inoculated). Replace the code in that chunk so that for each result in smallpox, it computes the total count n, the count who were inoculated (inoculated_n), and prop_inoculated rounded to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Now flip the condition. Replace the code so that it calculates, for each result in smallpox, the number of residents, the number inoculated, and the proportion inoculated. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -404,11 +404,11 @@ smallpox |>
 
 ###
 
-While 97.5% of inoculated residents lived, only 4.4% of residents who lived had been inoculated (`238 / 5,374`). Finding $P(A \mid B)$ from $P(B \mid A)$ using the *General Multiplication Rule* $P(A \cap B) = P(A) \times P(B \mid A)$ — a strategy of updating beliefs at the heart of *Bayesian statistics* — shows how strongly rare base rates (`244 / 6,224` inoculated) shape inverted conditional probabilities.
+While 97.5% of inoculated residents lived, only 4.4% of residents who lived had been inoculated. The chance of A given B can differ a lot from the chance of B given A, especially when one event is rare.
 
 ### Exercise 10
 
-Return to `email` to visualize its conditional probabilities. Replace the code in that chunk with a standardized segmented bar chart (each bar scaled to a total height of 1) of `format` filled by `spam`, with one panel for each level of `winner`. Render.
+Return to `email`. Replace the code with a bar chart of `format`, filled by `spam`, with each bar scaled to a height of 1 and one panel for each level of `winner`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -416,7 +416,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: two-way-tables-conditional-probability-and-spam-filters-10
 #| echo: false
 learnr2::question(
-  "Return to email to visualize its conditional probabilities. Replace the code in that chunk with a standardized segmented bar chart (each bar scaled to a total height of 1) of format filled by spam, with one panel for each level of winner. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Return to email. Replace the code with a bar chart of format, filled by spam, with each bar scaled to a height of 1 and one panel for each level of winner. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -438,11 +438,11 @@ email |>
 
 ###
 
-A *standardized segmented bar chart* scales each bar to 1 so conditional proportions can be compared directly across groups of very different sizes, though the plot loses any visual indication of how many emails each bar represents. Because the `spam = 1` segment changes height across both `format` and `winner`, both features are associated with spam.
+A *standardized segmented bar chart* scales each bar to 1, so conditional proportions can be compared across groups of very different sizes. The cost is that the plot hides how many emails each bar represents.
 
 ### Exercise 11
 
-Improve the standardized segmented bar chart. Recode `format` as `"Plain Text"` and `"HTML"`, recode the `winner` panels as `'No "Winner"'` and `'Contains "Winner"'`, and recode `spam` as `"Not Spam"` and `"Spam"` so `"Spam"` sits at the bottom of each bar where its height can be read directly off a percentage y-axis. Add a Title Case title, a subtitle stating the discovery, human-readable axis and legend labels, and a source caption. Give it a minimal theme. Render.
+Improve the chart. Give `format`, `winner`, and `spam` readable labels, put spam at the bottom of each bar, and show the y-axis as percentages. Add a title, a subtitle stating the finding, axis and legend labels, and a source caption. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -450,7 +450,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: two-way-tables-conditional-probability-and-spam-filters-11
 #| echo: false
 learnr2::question(
-  "Improve the standardized segmented bar chart. Recode format as \"Plain Text\" and \"HTML\", recode the winner panels as 'No \"Winner\"' and 'Contains \"Winner\"', and recode spam as \"Not Spam\" and \"Spam\" so \"Spam\" sits at the bottom of each bar where its height can be read directly off a percentage y-axis. Add a Title Case title, a subtitle stating the discovery, human-readable axis and legend labels, and a source caption. Give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the chart. Give format, winner, and spam readable labels, put spam at the bottom of each bar, and show the y-axis as percentages. Add a title, a subtitle stating the finding, axis and legend labels, and a source caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -487,9 +487,34 @@ email |>
 
 ###
 
-Usually it is most useful to condition on the explanatory variables — here `format` and `winner` — and watch how the response distribution of `spam` shifts from 5.6% up to 56.5%. Real spam classifiers extend this exact conditional-probability logic across dozens of text and header features simultaneously.
+It is usually most useful to condition on the explanatory variables, here format and winner, and watch how the response shifts. The spam share climbs from 5.6% to 56.5% across the four bars.
 
 ### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: two-way-tables-conditional-probability-and-spam-filters-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the percent of emails that are spam, by format, for emails with and without the word winner. Spam is rarest in HTML emails without winner, at 5.6%, and most common in plain-text emails with winner, at 56.5%.
+
+###
+
+Real spam filters extend this conditional-probability logic across dozens of features at once.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -500,7 +525,7 @@ Analyze email spam conditional probabilities
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: two-way-tables-conditional-probability-and-spam-filters-12
+#| label: two-way-tables-conditional-probability-and-spam-filters-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Analyze email spam conditional probabilities In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -518,11 +543,11 @@ learnr2::question(
 
 ###
 
-Moving from individual conditional probabilities to full probability distributions lets us measure expected values, volatility, and chance variation across repeated samples.
+A *probability distribution* lists every outcome of a random process with its probability. Those probabilities always sum to 1.
 
 ## Random variables, binomial/normal models, and the Central Limit Theorem
 
-A *random variable* is a random process or variable with a numerical outcome. This section examines expected value and variance in `stocks_18`, exact binomial and normal calculations, simulated sampling distributions, and a randomization test on the `malaria` vaccine trial.
+A *random variable* is a random process or variable with a numerical outcome. This section covers expected value, the binomial and normal models, and sampling distributions.
 
 ### Exercise 1
 
@@ -550,11 +575,11 @@ stocks_18
 
 ###
 
-`stocks_18` contains 36 monthly fractional stock price changes from November 2015 through October 2018 for Caterpillar (`cat`), Google (`goog`), and Exxon Mobil (`xom`). In November 2015, for example, Caterpillar fell 6.5% (`-0.0646`) while Google rose 2.2% (`0.0219`).
+`stocks_18` holds 36 monthly price changes, as fractions, for Caterpillar (`cat`), Google (`goog`), and Exxon Mobil (`xom`). In November 2015, for example, Caterpillar fell 6.5%.
 
 ### Exercise 2
 
-Replace the code in that chunk so that it reshapes `cat`, `goog`, and `xom` into long format (`stock` and `monthly_return`) and summarizes each stock's mean (`mean_ret`, rounded to 3 decimal places), variance (`var_ret`, rounded to 4 decimal places), and standard deviation (`sd_ret`, rounded to 3 decimal places). Render.
+Replace the code so that it calculates the mean, variance, and standard deviation of the monthly return for each of the three stocks. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -562,7 +587,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-2
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it reshapes cat, goog, and xom into long format (stock and monthly_return) and summarizes each stock's mean (mean_ret, rounded to 3 decimal places), variance (var_ret, rounded to 4 decimal places), and standard deviation (sd_ret, rounded to 3 decimal places). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it calculates the mean, variance, and standard deviation of the monthly return for each of the three stocks. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -585,11 +610,11 @@ stocks_18 |>
 
 ###
 
-The *expected value* (mean) of a random variable represents its long-run average outcome, and the *standard deviation* — the square root of the *variance* — measures typical deviation from that mean over the long run. Caterpillar averaged the highest monthly return (`0.020`, or 2.0%) alongside the widest monthly swings (`0.076`, or 7.6%).
+The *expected value* of a random variable is its long-run average, and the *standard deviation*, the square root of the *variance*, measures typical deviation from it. Caterpillar had both the highest mean monthly return (2.0%) and the widest swings (7.6%).
 
 ### Exercise 3
 
-Suppose an investor puts \$1,000 into each of `cat`, `goog`, and `xom` at the start of a month, for a \$3,000 portfolio. Replace the code in that chunk so that it computes the portfolio's monthly dollar gain across all 36 months and summarizes its observed average monthly dollar gain (`mean_gain`), its observed standard deviation (`sd_gain`), and what the standard deviation would be if the three \$1,000 stock positions moved independently (`sd_if_independent`, the square root of the sum of the three individual position variances), all rounded to the nearest whole dollar. Render.
+Suppose an investor puts \$1,000 into each stock at the start of a month. Replace the code so that it calculates the portfolio's mean monthly dollar gain, its standard deviation, and what that standard deviation would be if the three stocks moved independently. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -597,7 +622,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-3
 #| echo: false
 learnr2::question(
-  "Suppose an investor puts $1,000 into each of cat, goog, and xom at the start of a month, for a $3,000 portfolio. Replace the code in that chunk so that it computes the portfolio's monthly dollar gain across all 36 months and summarizes its observed average monthly dollar gain (mean_gain), its observed standard deviation (sd_gain), and what the standard deviation would be if the three $1,000 stock positions moved independently (sd_if_independent, the square root of the sum of the three individual position variances), all rounded to the nearest whole dollar. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Suppose an investor puts $1,000 into each stock at the start of a month. Replace the code so that it calculates the portfolio's mean monthly dollar gain, its standard deviation, and what that standard deviation would be if the three stocks moved independently. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -619,11 +644,11 @@ stocks_18 |>
 
 ###
 
-Expected values always add across linear combinations to give \$33 per month, whereas variances add directly only when random variables are independent. Because stock prices tend to move up or down together in the same market, the observed monthly volatility (\$128) is noticeably larger than the independent benchmark (\$104).
+Expected values always add, but variances add only when the random variables are independent. Stocks tend to move together, so the observed standard deviation (\$128) is larger than the independent benchmark (\$104).
 
 ### Exercise 4
 
-Approximately 35% of people have blood type O+ ($p = 0.35$). Replace the code in that chunk with a one-row tibble computing three exact binomial probabilities rounded to 3 decimal places: that exactly 1 of 4 randomly sampled people has blood type O+ (`exact_1_of_4`), that at most 1 of 4 has blood type O+ (`at_most_1_of_4`), and that at least 18 of 40 randomly sampled people have blood type O+ (`at_least_18_of_40`). Render.
+About 35% of people have blood type O+. Replace the code with a one-row tibble of three binomial probabilities: exactly 1 of 4 people has type O+, at most 1 of 4 do, and at least 18 of 40 do. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -631,7 +656,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-4
 #| echo: false
 learnr2::question(
-  "Approximately 35% of people have blood type O+ (p = 0.35). Replace the code in that chunk with a one-row tibble computing three exact binomial probabilities rounded to 3 decimal places: that exactly 1 of 4 randomly sampled people has blood type O+ (exact_1_of_4), that at most 1 of 4 has blood type O+ (at_most_1_of_4), and that at least 18 of 40 randomly sampled people have blood type O+ (at_least_18_of_40). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "About 35% of people have blood type O+. Replace the code with a one-row tibble of three binomial probabilities: exactly 1 of 4 people has type O+, at most 1 of 4 do, and at least 18 of 40 do. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -651,11 +676,11 @@ tibble(
 
 ###
 
-A *binomial random variable* counts successes in $n$ independent binary trials with fixed success probability $p$, having mean $\mu_X = np$ and standard deviation $\sigma_X = \sqrt{np(1 - p)}$. In R, `dbinom()` evaluates the binomial formula $\binom{n}{x}p^x(1-p)^{n-x}$ (`0.384` for 1 of 4) and `pbinom()` sums cumulative probabilities up to a cutoff (`0.563` for at most 1 of 4, and `0.124` above 17 of 40).
+A *binomial random variable* counts the successes in n independent trials that each succeed with the same probability p. The chance that exactly 1 of 4 people has type O+ is 0.384.
 
 ### Exercise 5
 
-Combined SAT scores follow an approximately normal distribution with mean $\mu = 1100$ and standard deviation $\sigma = 200$. Replace the code in that chunk with a one-row tibble containing the Z-score of 1190 (`z_1190`), the normal probability of scoring at least 1190 (`prob_at_least_1190`, rounded to 3 decimal places), the standard normal Z-score for the 80th percentile (`z_80`, rounded to 3 decimal places), and the SAT score at the 80th percentile (`sat_80`, rounded to a whole number). Render.
+SAT scores are roughly normal with mean 1100 and standard deviation 200. Replace the code with a one-row tibble giving the Z-score of 1190, the chance of scoring at least 1190, and the Z-score and SAT score at the 80th percentile. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -663,7 +688,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-5
 #| echo: false
 learnr2::question(
-  "Combined SAT scores follow an approximately normal distribution with mean 1100 and standard deviation 200. Replace the code in that chunk with a one-row tibble containing the Z-score of 1190 (z_1190), the normal probability of scoring at least 1190 (prob_at_least_1190, rounded to 3 decimal places), the standard normal Z-score for the 80th percentile (z_80, rounded to 3 decimal places), and the SAT score at the 80th percentile (sat_80, rounded to a whole number). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "SAT scores are roughly normal with mean 1100 and standard deviation 200. Replace the code with a one-row tibble giving the Z-score of 1190, the chance of scoring at least 1190, and the Z-score and SAT score at the 80th percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -684,11 +709,11 @@ tibble(
 
 ###
 
-A *normal distribution* is a symmetric, unimodal, bell-shaped curve parameterized by $\mu$ and $\sigma$, and a *Z-score* $Z = (x - \mu) / \sigma$ measures how many standard deviations an observation lies from the mean. `pnorm()` computes normal tail probabilities (`0.326` at or above $Z = 0.45$), while `qnorm()` inverts a percentile into its boundary score (`1268` at $Z = 0.842$).
+A *normal distribution* is a symmetric, bell-shaped curve set by its mean and standard deviation. A score of 1190 has Z = 0.45, and 32.6% of test takers score at least that high.
 
 ### Exercise 6
 
-Suppose 88% of American adults support expanding solar energy ($p = 0.88$). Replace the code in that chunk so that it sets the random seed to 1, simulates 10,000 random polls of size $n = 1000$ from this population, and summarizes the 10,000 sample proportions with their simulated mean (`sim_mean`), simulated standard deviation (`sim_sd`), and theoretical standard error $\sqrt{0.88 \times 0.12 / 1000}$ (`theo_se`), all rounded to 3 decimal places. Render.
+Suppose 88% of American adults support expanding solar energy. Replace the code so that it simulates 10,000 polls of 1,000 adults each, and calculates the mean and standard deviation of the sample proportions, along with the theoretical standard error. Set the seed to 1 first. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -696,7 +721,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-6
 #| echo: false
 learnr2::question(
-  "Suppose 88% of American adults support expanding solar energy (p = 0.88). Replace the code in that chunk so that it sets the random seed to 1, simulates 10,000 random polls of size n = 1000 from this population, and summarizes the 10,000 sample proportions with their simulated mean (sim_mean), simulated standard deviation (sim_sd), and theoretical standard error sqrt(0.88 * 0.12 / 1000) (theo_se), all rounded to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Suppose 88% of American adults support expanding solar energy. Replace the code so that it simulates 10,000 polls of 1,000 adults each, and calculates the mean and standard deviation of the sample proportions, along with the theoretical standard error. Set the seed to 1 first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -718,19 +743,44 @@ tibble(p_hat = rbinom(10000, size = 1000, prob = 0.88) / 1000) |>
 
 ###
 
-The *sampling distribution* of a sample statistic is the distribution of values of that statistic for all possible random samples of a given size from a given population. Across 10,000 simulated polls of 1,000 adults, $\hat{p}$ centers right on `0.88` with a standard deviation of `0.01`, matching the theoretical standard error `0.01`.
+The *sampling distribution* of a statistic is its distribution over all possible random samples of a given size from a population. Across 10,000 simulated polls, the sample proportion centers on 0.88 with a standard deviation of 0.01, matching the theory.
 
 ### Exercise 7
 
-Now test how sample size shapes that sampling distribution when $p = 0.88$. Replace the code in that chunk so that it sets the random seed to 1, simulates 5,000 sample proportions at each of four sample sizes (`n` equal to `10`, `30`, `100`, and `1000`), and summarizes each `n` with expected failures `exp_failures` (`n * 0.12`), `sim_mean`, `sim_sd`, and the proportion of samples hitting 100% support (`at_100_pct`), with the last three columns rounded to 3 decimal places. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what is a sampling distribution?
 
 ```{r}
 #| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-7
 #| echo: false
 learnr2::question(
-  "Now test how sample size shapes that sampling distribution when p = 0.88. Replace the code in that chunk so that it sets the random seed to 1, simulates 5,000 sample proportions at each of four sample sizes (n equal to 10, 30, 100, and 1000), and summarizes each n with expected failures exp_failures (n * 0.12), sim_mean, sim_sd, and the proportion of samples hitting 100% support (at_100_pct), with the last three columns rounded to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what is a sampling distribution?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A sampling distribution is the distribution of a statistic, such as a sample proportion, across all possible random samples of the same size from a population.
+
+###
+
+The standard deviation of a sampling distribution is called the *standard error*. Larger samples give smaller standard errors.
+
+### Exercise 8
+
+Replace the code so that it simulates 5,000 sample proportions, with p = 0.88, for each of the sample sizes 10, 30, 100, and 1000. For each size, show the expected failures, the mean and standard deviation, and the share of samples at 100%. Set the seed to 1 first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-8
+#| echo: false
+learnr2::question(
+  "Replace the code so that it simulates 5,000 sample proportions, with p = 0.88, for each of the sample sizes 10, 30, 100, and 1000. For each size, show the expected failures, the mean and standard deviation, and the share of samples at 100%. Set the seed to 1 first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -739,7 +789,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-7-answer
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-8-answer
 #| echo: true
 set.seed(1)
 expand_grid(n = c(10, 30, 100, 1000), rep = 1:5000) |>
@@ -755,19 +805,19 @@ expand_grid(n = c(10, 30, 100, 1000), rep = 1:5000) |>
 
 ###
 
-At $n = 10$ (`exp_failures = 1.2`) and $n = 30$ (`exp_failures = 3.6`), `28.5%` and `2.3%` of polls pile up against the 100% ceiling, skewing the distribution to the left. Once $np \ge 10$ and $n(1 - p) \ge 10$ at $n = 100$ (`exp_failures = 12`) and $n = 1000$ (`exp_failures = 120`), boundary pileup drops to `0` and spread shrinks from `0.104` down to `0.010`.
+Small samples pile up against the 100% ceiling, 28.5% of them at n = 10, which skews the distribution left. Once the expected successes and failures both reach at least 10, the pileup disappears.
 
-### Exercise 8
+### Exercise 9
 
-When a study's sample size is too small for the normal model, simulation handles inference directly. Replace the code in that chunk so that it summarizes `malaria` by `treatment`, showing patient count `n`, infection count `infections` (`outcome == "infection"`), and `prop_infection` rounded to 3 decimal places. Render.
+When a sample is too small for the normal model, simulation handles inference directly. Replace the code so that it calculates, for each `treatment` in `malaria`, the number of patients, the number of infections, and the proportion infected. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-8
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-9
 #| echo: false
 learnr2::question(
-  "When a study's sample size is too small for the normal model, simulation handles inference directly. Replace the code in that chunk so that it summarizes malaria by treatment, showing patient count n, infection count infections (outcome == \"infection\"), and prop_infection rounded to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "When a sample is too small for the normal model, simulation handles inference directly. Replace the code so that it calculates, for each treatment in malaria, the number of patients, the number of infections, and the proportion infected. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -776,7 +826,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-8-answer
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-9-answer
 #| echo: true
 malaria |>
   summarize(
@@ -789,19 +839,19 @@ malaria |>
 
 ###
 
-In Kirsten Lyke and colleagues' randomized trial of the PfSPZ malaria vaccine, 35.7% of vaccinated volunteers (`5 / 14`) developed an infection compared with 100% of placebo volunteers (`6 / 6`), an observed difference of `0.643`. With only 20 volunteers in total and cell counts below 10, a normal approximation would distort the tail probability.
+In the PfSPZ malaria vaccine trial, 35.7% of vaccinated volunteers got an infection, against all 6 placebo volunteers. With only 20 volunteers, a normal approximation would distort the tail probability.
 
-### Exercise 9
+### Exercise 10
 
-Replace the code in that chunk so that it sets the random seed to 1, randomly shuffles the 20 `outcome` labels across the `treatment` groups in `malaria` 10,000 times to model no vaccine effect, computes each shuffle's difference in infection proportions (placebo minus vaccine), and summarizes the observed difference (`observed_diff`), simulated mean (`mean_diff`), simulated SD (`sd_diff`), and proportion of shuffles at least as large as the observed difference (`p_val`), all rounded to 3 decimal places. Render.
+Replace the code so that it runs a randomization test on `malaria`. Shuffle the `outcome` labels 10,000 times, and find the share of shuffles whose difference in infection proportions (placebo minus vaccine) is at least as large as the observed one. Set the seed to 1 first. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-9
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-10
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it sets the random seed to 1, randomly shuffles the 20 outcome labels across the treatment groups in malaria 10,000 times to model no vaccine effect, computes each shuffle's difference in infection proportions (placebo minus vaccine), and summarizes the observed difference (observed_diff), simulated mean (mean_diff), simulated SD (sd_diff), and proportion of shuffles at least as large as the observed difference (p_val), all rounded to 3 decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it runs a randomization test on malaria. Shuffle the outcome labels 10,000 times, and find the share of shuffles whose difference in infection proportions (placebo minus vaccine) is at least as large as the observed one. Set the seed to 1 first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -810,7 +860,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-9-answer
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-10-answer
 #| echo: true
 set.seed(1)
 tibble(rep = 1:10000) |>
@@ -831,19 +881,19 @@ tibble(rep = 1:10000) |>
 
 ###
 
-A *randomization distribution* repeatedly reassigns response values to treatment groups to show what differences arise by chance alone when a treatment has no effect. Centered near zero (`-0.003`) with standard deviation `0.248`, only 1.1% (`0.011`) of random shuffles produce a difference of `0.643` or larger, giving convincing evidence that the PfSPZ vaccine reduces malaria infection.
+A *randomization distribution* shows the differences that arise by chance alone when a treatment has no effect. Only 1.1% of shuffles produce a difference of 0.643 or larger, which is convincing evidence that the vaccine reduces infection.
 
-### Exercise 10
+### Exercise 11
 
-Finish the section by plotting the Central Limit Theorem across sample sizes. Replace the code in that chunk so that it sets the random seed to 1, simulates 5,000 sample proportions from $p = 0.88$ for each `n` in `10`, `30`, `100`, and `1000`, and plots a histogram of `p_hat` with 25 bins, faceted by `n` with free scales on both axes. Render.
+Replace the code with histograms of 5,000 simulated sample proportions, with p = 0.88, for each of the sample sizes 10, 30, 100, and 1000. Use 25 bins and one panel per size, with free scales. Set the seed to 1 first. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-10
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-11
 #| echo: false
 learnr2::question(
-  "Finish the section by plotting the Central Limit Theorem across sample sizes. Replace the code in that chunk so that it sets the random seed to 1, simulates 5,000 sample proportions from p = 0.88 for each n in 10, 30, 100, and 1000, and plots a histogram of p_hat with 25 bins, faceted by n with free scales on both axes. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with histograms of 5,000 simulated sample proportions, with p = 0.88, for each of the sample sizes 10, 30, 100, and 1000. Use 25 bins and one panel per size, with free scales. Set the seed to 1 first. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -854,7 +904,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-10-answer
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-11-answer
 #| echo: true
 #| fig-alt: "Four-panel histogram of simulated sample proportions p_hat from p = 0.88 for sample sizes 10, 30, 100, and 1000 with free axis scales. Panels 10 and 30 are discrete and skewed left against 1.0, while panels 100 and 1000 are symmetric and bell-shaped around 0.88."
 set.seed(1)
@@ -867,19 +917,19 @@ expand_grid(n = c(10, 30, 100, 1000), rep = 1:5000) |>
 
 ###
 
-The *Central Limit Theorem* states that the sampling distribution of a sample proportion or sample mean becomes more normal in shape as the sample size $n$ increases. You can see the left skew and discrete gaps at `n = 10` and `n = 30` give way to smooth, symmetric bell curves at `n = 100` and `n = 1000`.
+The *Central Limit Theorem* says that the sampling distribution of a sample proportion or mean becomes more normal as the sample size grows. The skewed, gappy panels at n = 10 and 30 give way to smooth bell curves at 100 and 1000.
 
-### Exercise 11
+### Exercise 12
 
-Improve the four-panel histogram. Keep the random seed set to 1, align histogram bins to a boundary of 1, add a dashed vertical line at `0.88`, label each facet with both `n` and its expected failures `n(1-p)` in increasing order of `n`, format the x-axis as percentages and the y-axis with commas, and add a Title Case title, a subtitle stating the Central Limit Theorem takeaway, human-readable axis labels, and a source caption. Give it a minimal theme. Render.
+Improve the histograms. Keep the seed at 1, start the bins at a boundary of 1, add a dashed line at 0.88, and label each panel with its n and expected failures. Show the x-axis as percentages. Add a title, a subtitle stating the takeaway, axis labels, and a caption. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-11
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-12
 #| echo: false
 learnr2::question(
-  "Improve the four-panel histogram. Keep the random seed set to 1, align histogram bins to a boundary of 1, add a dashed vertical line at 0.88, label each facet with both n and its expected failures n(1-p) in increasing order of n, format the x-axis as percentages and the y-axis with commas, and add a Title Case title, a subtitle stating the Central Limit Theorem takeaway, human-readable axis labels, and a source caption. Give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the histograms. Keep the seed at 1, start the bins at a boundary of 1, add a dashed line at 0.88, and label each panel with its n and expected failures. Show the x-axis as percentages. Add a title, a subtitle stating the takeaway, axis labels, and a caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -890,7 +940,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-11-answer
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-12-answer
 #| echo: true
 #| fig-alt: "Four-panel histogram of simulated sample proportions supporting solar expansion (p = 0.88) across n = 10 (n(1-p) = 1.2), n = 30 (n(1-p) = 3.6), n = 100 (n(1-p) = 12), and n = 1,000 (n(1-p) = 120), each with a dashed vertical line at 88%. Left-skewed distributions at n = 10 and n = 30 become symmetric bell curves centered at 88% once n(1-p) reaches at least 10."
 set.seed(1)
@@ -917,11 +967,36 @@ expand_grid(n = c(10, 30, 100, 1000), rep = 1:5000) |>
 
 ###
 
-Every panel centers on the dashed 88% population line, while the shape shifts from sharply left-skewed below $n(1 - p) = 10$ to a tight normal curve at $n = 100$ and $n = 1,000$. That convergence is why the next two tutorials can use normal and $t$ distributions to build confidence intervals and hypothesis tests whenever sample-size conditions hold.
+Every panel centers on the 88% population line. The shape shifts from left skewed at n = 10 to a tight normal curve at n = 1,000.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: random-variables-binomial-normal-models-and-the-central-limit-theorem-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows histograms of 5,000 simulated sample proportions for each of four sample sizes, all centered on 88%. At n = 10 and 30 the distributions are skewed left, while at n = 100 and 1,000 they are smooth bell curves.
+
+###
+
+The normal model for a sample proportion needs at least 10 expected successes and 10 expected failures. That rule is the *success-failure condition*.
 
 ## Summary
 
-This tutorial covered [Chapter 2: Probability, random variables, and probability distributions](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_probability) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You have learned how to summarize categorical relationships with two-way tables and conditional probabilities, model discrete and continuous random variables with binomial and normal distributions, and simulate sampling and randomization distributions to see the Central Limit Theorem at work.
+This tutorial covered [Chapter 2: Probability, random variables, and probability distributions](https://github.com/OpenIntroOrg/advanced-high-school-statistics/tree/master/ch_probability) from [*Advanced High School Statistics*](https://www.openintro.org/book/ahss/) (4th edition) by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel, and Christopher D Barr. You have learned to find conditional probabilities in two-way tables, to model random variables with binomial and normal distributions, and to see the Central Limit Theorem at work in simulations.
 
 For the malaria vaccine trial analyzed in this chapter, read Kirsten Lyke and colleagues' 2017 [article](https://doi.org/10.1073/pnas.1615324114) in *Proceedings of the National Academy of Sciences*. For the 1721 Boston smallpox outbreak and the global campaign that ended the disease, see Frank Fenner and colleagues' World Health Organization monograph [*Smallpox and Its Eradication*](https://iris.who.int/handle/10665/39485).
 
