@@ -1056,7 +1056,7 @@ The line marks 0.279, the disclosure rate every group would share under the null
 
 ### Exercise 14
 
-Improve the bar chart. Give each bar a two-line label with its name and question wording, order the bars by disclosure rate, make the line dashed, and label each bar with its percentage. Show the y-axis as percentages, with room for the labels. Add a title, axis labels, a subtitle stating the finding, and a caption naming Minson, Ruedy, and Schweitzer (2018). Use a minimal theme. Render.
+Improve the bar chart. Order the bars by disclosure rate, make the line dashed, and label each bar with its percentage. Add a title, a subtitle with the main finding, axis labels, a caption naming Minson, Ruedy, and Schweitzer (2018), and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -1064,7 +1064,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: chi-square-goodness-of-fit-homogeneity-and-independence-14
 #| echo: false
 learnr2::question(
-  "Improve the bar chart. Give each bar a two-line label with its name and question wording, order the bars by disclosure rate, make the line dashed, and label each bar with its percentage. Show the y-axis as percentages, with room for the labels. Add a title, axis labels, a subtitle stating the finding, and a caption naming Minson, Ruedy, and Schweitzer (2018). Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the bar chart. Order the bars by disclosure rate, make the line dashed, and label each bar with its percentage. Add a title, a subtitle with the main finding, axis labels, a caption naming Minson, Ruedy, and Schweitzer (2018), and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
